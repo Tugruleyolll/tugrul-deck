@@ -18,11 +18,11 @@ jobs:
         with:
           node-version: '24'
 
-      - name: Java 17 Kur
+      - name: Java 21 Kur
         uses: actions/setup-java@v4
         with:
           distribution: 'temurin'
-          java-version: '17'
+          java-version: '21'
 
       - name: Güncel Web Dosyalarını Kopyala
         run: |
