@@ -285,6 +285,7 @@
             font-size: 11.5px;
             color: #ef4444;
             display: none;
+            line-height: 1.4;
         }
 
         header {
@@ -1733,16 +1734,20 @@
         }
 
         function submitPairingCode() {
-            const parsed = decodePairingCode(document.getElementById('pairCodeInput').value);
+            const raw = document.getElementById('pairCodeInput').value;
+            const parsed = decodePairingCode(raw);
             if (!parsed) {
-                authErrText.textContent = "Geçersiz eşleştirme kodu! PC uygulamasındaki 'TD-...' kodunu kopyalayın.";
+                authErrText.style.color = '#ef4444';
+                authErrText.textContent = "❌ Geçersiz kod! PC'deki 'TD-...' ile başlayan kodu eksiksiz yapıştırın.";
                 authErrText.style.display = 'block';
                 return;
             }
             savedIp = parsed.ip;
             localStorage.setItem('tugrul_deck_ip', parsed.ip);
             localStorage.setItem('tugrul_deck_token', parsed.token);
-            authErrText.style.display = 'none';
+            authErrText.style.color = '#38bdf8';
+            authErrText.textContent = `⏳ ${parsed.ip}:8765 adresine bağlanılıyor...`;
+            authErrText.style.display = 'block';
             if (ws) ws.close();
             connect();
         }
@@ -1751,14 +1756,17 @@
             const ipVal = document.getElementById('ipInput').value.trim().replace(/^https?:\/\//, '').split(':')[0];
             const tokVal = tokenInput.value.trim();
             if (!ipVal || !tokVal) {
-                authErrText.textContent = "Lütfen hem IP adresini hem de Token bilgisini girin.";
+                authErrText.style.color = '#ef4444';
+                authErrText.textContent = "❌ Lütfen hem IP adresini hem de Token bilgisini girin.";
                 authErrText.style.display = 'block';
                 return;
             }
             savedIp = ipVal;
             localStorage.setItem('tugrul_deck_ip', ipVal);
             localStorage.setItem('tugrul_deck_token', tokVal);
-            authErrText.style.display = 'none';
+            authErrText.style.color = '#38bdf8';
+            authErrText.textContent = `⏳ ${ipVal}:8765 adresine bağlanılıyor...`;
+            authErrText.style.display = 'block';
             if (ws) ws.close();
             connect();
         }
@@ -2073,13 +2081,22 @@
                 return;
             }
 
-            ws = new WebSocket(`ws://${savedIp}:8765`);
+            try {
+                ws = new WebSocket(`ws://${savedIp}:8765`);
+            } catch (e) {
+                authErrText.style.color = '#ef4444';
+                authErrText.textContent = `❌ Bağlantı engellendi: ${e.message}`;
+                authErrText.style.display = 'block';
+                authOverlay.style.display = 'flex';
+                return;
+            }
 
             clearTimeout(connectTimeout);
             connectTimeout = setTimeout(() => {
                 if (ws && ws.readyState !== WebSocket.OPEN) {
                     ws.close();
-                    authErrText.textContent = `PC'ye (${savedIp}) ulaşılamadı. PC uygulamasında 'Ağ İzni: Aktif' olduğundan emin olun.`;
+                    authErrText.style.color = '#ef4444';
+                    authErrText.textContent = `❌ PC'ye (${savedIp}:8765) ulaşılamadı. PC uygulamasında 'Ağ İzni: Aktif' olduğundan ve aynı Wi-Fi ağında olduğunuzdan emin olun.`;
                     authErrText.style.display = 'block';
                     authOverlay.style.display = 'flex';
                 }
@@ -2102,7 +2119,8 @@
                         statusText.style.color = "#22c55e";
                     } else if (data.type === "auth_failed") {
                         localStorage.removeItem('tugrul_deck_token');
-                        authErrText.textContent = "Eşleştirme kodu geçersiz veya yenilenmiş! Yeni kodu girin.";
+                        authErrText.style.color = '#ef4444';
+                        authErrText.textContent = "❌ Eşleştirme kodu geçersiz veya yenilenmiş! Yeni kodu girin.";
                         authErrText.style.display = 'block';
                         authOverlay.style.display = 'flex';
                     } else if (data.type === "version_info") {
