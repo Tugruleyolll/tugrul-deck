@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Tugrul Deck</string>
+    <string name="title_activity_main">Tugrul Deck</string>
+    <string name="package_name">com.tugrul.deck</string>
+    <string name="custom_url_scheme">com.tugrul.deck</string>
+</resources>

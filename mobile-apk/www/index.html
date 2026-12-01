@@ -1,0 +1,1999 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Tugrul Deck</title>
+    <link rel="manifest" href="manifest.json">
+    <style>
+        :root {
+            --bg-dark: #070b14;
+            --bg-glow-1: rgba(56, 189, 248, 0.15);
+            --bg-glow-2: rgba(168, 85, 247, 0.15);
+            --card-bg: rgba(17, 25, 40, 0.78);
+            --hydro-blue: #38bdf8;
+            --neon-purple: #a855f7;
+            --kick-green: #53fc18;
+            --yt-red: #ff0033;
+            --discord-blurple: #5865F2;
+            --amber: #f59e0b;
+        }
+
+        body.stream-theme {
+            --bg-dark: #04070d;
+            --bg-glow-1: rgba(83, 252, 24, 0.14);
+            --bg-glow-2: rgba(255, 0, 51, 0.10);
+            --card-bg: rgba(12, 20, 32, 0.88);
+            --hydro-blue: #53fc18;
+            --neon-purple: #22c55e;
+        }
+
+        * {
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+            user-select: none;
+        }
+
+        body {
+            background-color: var(--bg-dark);
+            background-image: 
+                radial-gradient(circle at 15% 15%, var(--bg-glow-1) 0%, transparent 42%),
+                radial-gradient(circle at 85% 85%, var(--bg-glow-2) 0%, transparent 42%);
+            color: #f8fafc;
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+            margin: 0;
+            padding: 9px;
+            height: 100dvh;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            transition: background 0.3s ease;
+        }
+
+        /* Modals (Auth & Settings) */
+        .modal-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(4, 7, 13, 0.92);
+            backdrop-filter: blur(14px);
+            z-index: 9999;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+        }
+
+        .modal-box {
+            width: 100%;
+            max-width: 390px;
+            max-height: 88dvh;
+            overflow-y: auto;
+            background: rgba(17, 25, 40, 0.96);
+            border: 1px solid rgba(56, 189, 248, 0.35);
+            border-radius: 18px;
+            padding: 18px;
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+            box-shadow: 0 12px 40px rgba(0, 0, 0, 0.65);
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+            padding-bottom: 10px;
+        }
+
+        .modal-title {
+            font-size: 15px;
+            font-weight: 800;
+            color: var(--hydro-blue);
+        }
+
+        .close-modal-btn {
+            background: rgba(255, 255, 255, 0.08);
+            border: none;
+            color: #e2e8f0;
+            width: 28px;
+            height: 28px;
+            border-radius: 8px;
+            font-weight: 800;
+            cursor: pointer;
+        }
+
+        .settings-section {
+            display: flex;
+            flex-direction: column;
+            gap: 9px;
+            background: rgba(7, 11, 20, 0.55);
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            border-radius: 12px;
+            padding: 12px;
+        }
+
+        .settings-section.update-highlight {
+            border-color: rgba(83, 252, 24, 0.45);
+            background: rgba(83, 252, 24, 0.06);
+        }
+
+        .settings-label {
+            font-size: 12px;
+            font-weight: 800;
+            color: #cbd5e1;
+            letter-spacing: 0.3px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .ver-badge {
+            font-size: 10.5px;
+            font-weight: 800;
+            padding: 2px 7px;
+            border-radius: 6px;
+            background: rgba(56, 189, 248, 0.15);
+            color: #38bdf8;
+        }
+
+        .ver-badge.new {
+            background: rgba(83, 252, 24, 0.2);
+            color: #53fc18;
+        }
+
+        .toggle-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 12.5px;
+            font-weight: 600;
+            color: #e2e8f0;
+        }
+
+        .switch-pill {
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            color: #94a3b8;
+            padding: 5px 12px;
+            border-radius: 8px;
+            font-size: 11px;
+            font-weight: 800;
+            cursor: pointer;
+        }
+
+        .switch-pill.on {
+            background: rgba(34, 197, 94, 0.2);
+            border-color: #22c55e;
+            color: #22c55e;
+        }
+
+        .scene-field-group {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .scene-field-label {
+            font-size: 11px;
+            font-weight: 700;
+            color: #94a3b8;
+        }
+
+        .auth-input {
+            width: 100%;
+            background: #070b14;
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            border-radius: 10px;
+            padding: 9px 11px;
+            color: #ffffff;
+            font-size: 12.5px;
+            outline: none;
+            user-select: text;
+        }
+
+        .auth-input:focus {
+            border-color: var(--hydro-blue);
+        }
+
+        .action-btn-full {
+            background: linear-gradient(135deg, var(--hydro-blue), var(--neon-purple));
+            border: none;
+            border-radius: 10px;
+            padding: 9px;
+            color: #ffffff;
+            font-weight: 800;
+            font-size: 12.5px;
+            cursor: pointer;
+            text-align: center;
+        }
+
+        .update-btn-full {
+            background: linear-gradient(135deg, #22c55e, #16a34a);
+            border: none;
+            border-radius: 10px;
+            padding: 9px;
+            color: #ffffff;
+            font-weight: 800;
+            font-size: 12.5px;
+            cursor: pointer;
+            text-align: center;
+        }
+
+        .secondary-btn-full {
+            background: rgba(255, 255, 255, 0.06);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            border-radius: 10px;
+            padding: 8px;
+            color: #cbd5e1;
+            font-weight: 700;
+            font-size: 11.5px;
+            cursor: pointer;
+            text-align: center;
+        }
+
+        .auth-err {
+            font-size: 11.5px;
+            color: #ef4444;
+            display: none;
+        }
+
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 6px 9px;
+            background: var(--card-bg);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 13px;
+            margin-bottom: 6px;
+            gap: 5px;
+        }
+
+        .brand {
+            display: inline-block;
+            font-weight: 800;
+            font-size: 12px;
+            letter-spacing: 1px;
+            background: linear-gradient(90deg, var(--hydro-blue), var(--neon-purple));
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+            color: transparent;
+            white-space: nowrap;
+        }
+
+        .mode-switcher {
+            display: flex;
+            background: rgba(5, 9, 18, 0.75);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 9px;
+            padding: 2px;
+            gap: 2px;
+        }
+
+        .mode-btn {
+            background: transparent;
+            border: none;
+            color: #94a3b8;
+            font-size: 10px;
+            font-weight: 800;
+            padding: 4px 7px;
+            border-radius: 7px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            white-space: nowrap;
+        }
+
+        .mode-btn.active-genel {
+            background: linear-gradient(135deg, rgba(56, 189, 248, 0.28), rgba(168, 85, 247, 0.28));
+            color: #ffffff;
+        }
+
+        .mode-btn.active-yayin {
+            background: rgba(83, 252, 24, 0.22);
+            color: var(--kick-green);
+            border: 1px solid rgba(83, 252, 24, 0.45);
+        }
+
+        .header-badges {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .mini-stat-pill {
+            font-size: 9.5px;
+            font-weight: 700;
+            color: #94a3b8;
+            background: rgba(255, 255, 255, 0.05);
+            padding: 2px 5px;
+            border-radius: 6px;
+            border: 1px solid rgba(255, 255, 255, 0.07);
+            font-variant-numeric: tabular-nums;
+            white-space: nowrap;
+        }
+
+        .gear-btn {
+            position: relative;
+            background: rgba(255, 255, 255, 0.07);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            color: #e2e8f0;
+            border-radius: 7px;
+            padding: 2px 6px;
+            font-size: 12px;
+            cursor: pointer;
+        }
+
+        .gear-btn:active {
+            transform: scale(0.9);
+        }
+
+        .update-dot {
+            display: none;
+            position: absolute;
+            top: -3px;
+            right: -3px;
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: #53fc18;
+            box-shadow: 0 0 8px #53fc18;
+        }
+
+        .status-badge {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            font-size: 10px;
+            font-weight: 700;
+            color: #94a3b8;
+            white-space: nowrap;
+        }
+
+        .dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background-color: #ef4444;
+            box-shadow: 0 0 8px #ef4444;
+            transition: all 0.3s ease;
+            flex-shrink: 0;
+        }
+
+        .dot.connected {
+            background-color: #22c55e;
+            box-shadow: 0 0 10px #22c55e;
+        }
+
+        .dot.live {
+            background-color: #ff0033;
+            box-shadow: 0 0 12px #ff0033;
+            animation: livePulse 1.2s infinite ease-in-out;
+        }
+
+        @keyframes livePulse {
+            0%, 100% { opacity: 1; transform: scale(1); }
+            50% { opacity: 0.45; transform: scale(1.25); }
+        }
+
+        .tabs {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 4px;
+            background: rgba(15, 23, 42, 0.6);
+            padding: 3px;
+            border-radius: 11px;
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            margin-bottom: 7px;
+        }
+
+        .tab-btn {
+            position: relative;
+            background: transparent;
+            border: none;
+            color: #94a3b8;
+            font-size: 10.5px;
+            font-weight: 700;
+            padding: 6px 2px;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            white-space: nowrap;
+        }
+
+        .tab-btn.active {
+            background: linear-gradient(135deg, rgba(56, 189, 248, 0.2), rgba(168, 85, 247, 0.2));
+            color: #ffffff;
+            border: 1px solid rgba(56, 189, 248, 0.4);
+        }
+
+        .unread-badge {
+            display: none;
+            position: absolute;
+            top: 2px;
+            right: 2px;
+            background: var(--kick-green);
+            color: #05080f;
+            font-size: 9px;
+            font-weight: 900;
+            padding: 1px 4px;
+            border-radius: 6px;
+        }
+
+        .deck-page {
+            flex: 1;
+            display: none;
+            grid-template-columns: repeat(3, 1fr);
+            grid-template-rows: repeat(3, 1fr);
+            gap: 7px;
+            min-height: 0;
+        }
+
+        .deck-page.active {
+            display: grid;
+        }
+
+        #tab-genel {
+            grid-template-rows: auto auto auto repeat(3, 1fr);
+        }
+
+        #tab-sistem {
+            grid-template-rows: auto auto auto 1fr 1fr;
+        }
+
+        #tab-chat {
+            display: none;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        #tab-chat.active {
+            display: flex;
+        }
+
+        /* Stream Mode Overlay Panel */
+        #stream-obs-panel {
+            display: none;
+            flex-direction: column;
+            gap: 6px;
+            margin-bottom: 7px;
+            flex-shrink: 0;
+        }
+
+        body.stream-theme #stream-obs-panel {
+            display: flex;
+        }
+
+        body.stream-theme #normalTabsBar {
+            display: none;
+        }
+
+        .stream-obs-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            grid-template-rows: repeat(2, 58px);
+            gap: 6px;
+        }
+
+        .stream-quick-strip {
+            display: grid;
+            grid-template-columns: 1fr 1fr auto;
+            gap: 6px;
+            align-items: center;
+            background: var(--card-bg);
+            border: 1px solid rgba(83, 252, 24, 0.25);
+            border-radius: 11px;
+            padding: 5px 9px;
+        }
+
+        .strip-item {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 11px;
+            font-weight: 700;
+            color: #e2e8f0;
+        }
+
+        /* Sliders */
+        .slider-card {
+            grid-column: span 3;
+            background: var(--card-bg);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(56, 189, 248, 0.25);
+            border-radius: 13px;
+            padding: 6px 12px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            gap: 5px;
+        }
+
+        .slider-card.brightness-card {
+            border-color: rgba(245, 158, 11, 0.3);
+        }
+
+        .slider-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .slider-title {
+            display: flex;
+            align-items: center;
+            gap: 7px;
+            font-size: 12px;
+            font-weight: 700;
+            color: #e2e8f0;
+        }
+
+        .mute-toggle {
+            background: rgba(56, 189, 248, 0.15);
+            border: 1px solid rgba(56, 189, 248, 0.4);
+            color: var(--hydro-blue);
+            border-radius: 7px;
+            padding: 1px 6px;
+            font-size: 12px;
+            cursor: pointer;
+        }
+
+        .mute-toggle.muted {
+            background: rgba(239, 68, 68, 0.2);
+            border-color: #ef4444;
+            color: #ef4444;
+        }
+
+        .slider-percent {
+            font-size: 14px;
+            font-weight: 800;
+            color: var(--hydro-blue);
+            font-variant-numeric: tabular-nums;
+        }
+
+        .slider-percent.muted {
+            color: #ef4444;
+        }
+
+        .slider-percent.amber {
+            color: var(--amber);
+        }
+
+        input[type="range"] {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 100%;
+            height: 5px;
+            border-radius: 6px;
+            background: rgba(255, 255, 255, 0.1);
+            outline: none;
+        }
+
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 15px;
+            height: 15px;
+            border-radius: 50%;
+            background: #ffffff;
+            border: 3px solid var(--hydro-blue);
+            cursor: pointer;
+        }
+
+        input[type="range"].amber-slider::-webkit-slider-thumb {
+            border-color: var(--amber);
+        }
+
+        /* Media Widget */
+        .music-widget {
+            grid-column: span 3;
+            background: linear-gradient(135deg, rgba(17, 25, 40, 0.85), rgba(30, 27, 75, 0.75));
+            border: 1px solid rgba(168, 85, 247, 0.35);
+            border-radius: 13px;
+            padding: 6px 12px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .music-left {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex: 1;
+            min-width: 0;
+        }
+
+        .eq-box {
+            width: 32px;
+            height: 32px;
+            border-radius: 8px;
+            background: rgba(168, 85, 247, 0.15);
+            border: 1px solid rgba(168, 85, 247, 0.4);
+            display: flex;
+            align-items: flex-end;
+            justify-content: center;
+            gap: 2px;
+            padding: 6px 5px;
+            flex-shrink: 0;
+        }
+
+        .eq-bar {
+            width: 3px;
+            height: 4px;
+            background: linear-gradient(to top, var(--hydro-blue), var(--neon-purple));
+            border-radius: 2px;
+        }
+
+        .music-widget.playing .eq-bar:nth-child(1) { animation: eqBounce 0.7s infinite ease-in-out alternate; }
+        .music-widget.playing .eq-bar:nth-child(2) { animation: eqBounce 0.5s infinite ease-in-out alternate 0.2s; }
+        .music-widget.playing .eq-bar:nth-child(3) { animation: eqBounce 0.8s infinite ease-in-out alternate 0.1s; }
+        .music-widget.playing .eq-bar:nth-child(4) { animation: eqBounce 0.6s infinite ease-in-out alternate 0.3s; }
+
+        @keyframes eqBounce {
+            0% { height: 4px; }
+            100% { height: 14px; }
+        }
+
+        .track-info {
+            display: flex;
+            flex-direction: column;
+            gap: 1px;
+            min-width: 0;
+        }
+
+        .track-title {
+            font-size: 12px;
+            font-weight: 700;
+            color: #ffffff;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .track-artist {
+            font-size: 10px;
+            font-weight: 500;
+            color: #94a3b8;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .music-controls {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            flex-shrink: 0;
+        }
+
+        .m-btn {
+            width: 29px;
+            height: 29px;
+            border-radius: 8px;
+            background: rgba(255, 255, 255, 0.06);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            color: #e2e8f0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+        }
+
+        .m-btn:active {
+            transform: scale(0.88);
+        }
+
+        .m-btn.play-main {
+            width: 33px;
+            height: 33px;
+            border-radius: 10px;
+            background: linear-gradient(135deg, var(--hydro-blue), var(--neon-purple));
+            border: none;
+            color: #ffffff;
+        }
+
+        /* Kick Chat Panel */
+        .chat-header-bar {
+            background: var(--card-bg);
+            border: 1px solid rgba(83, 252, 24, 0.3);
+            border-radius: 13px;
+            padding: 7px 11px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-shrink: 0;
+        }
+
+        .chat-channel-info {
+            display: flex;
+            align-items: center;
+            gap: 7px;
+            font-size: 11.5px;
+            font-weight: 800;
+            color: var(--kick-green);
+        }
+
+        .chat-messages-box {
+            flex: 1;
+            background: rgba(10, 15, 26, 0.88);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 14px;
+            padding: 9px 11px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 7px;
+            user-select: text;
+            min-height: 0;
+        }
+
+        .chat-empty {
+            margin: auto;
+            text-align: center;
+            color: #64748b;
+            font-size: 12px;
+            line-height: 1.5;
+        }
+
+        .chat-line {
+            background: rgba(255, 255, 255, 0.03);
+            border-left: 2.5px solid var(--user-color, #53fc18);
+            border-radius: 6px;
+            padding: 6px 9px;
+            font-size: 13px;
+            line-height: 1.35;
+            word-break: break-word;
+        }
+
+        .chat-time {
+            font-size: 10px;
+            color: #64748b;
+            margin-right: 5px;
+        }
+
+        .chat-badge {
+            display: inline-block;
+            font-size: 9px;
+            font-weight: 800;
+            padding: 1px 4px;
+            border-radius: 4px;
+            margin-right: 4px;
+            vertical-align: middle;
+        }
+
+        .badge-broadcaster { background: #ff0033; color: #fff; }
+        .badge-moderator { background: #22c55e; color: #05080f; }
+        .badge-subscriber { background: #a855f7; color: #fff; }
+
+        .chat-user {
+            font-weight: 800;
+            margin-right: 5px;
+        }
+
+        .chat-text {
+            color: #f1f5f9;
+        }
+
+        /* Screen Preview & Hardware Monitor */
+        .screen-card {
+            grid-column: span 3;
+            background: var(--card-bg);
+            border: 1px solid rgba(56, 189, 248, 0.3);
+            border-radius: 14px;
+            padding: 8px;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .screen-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .screen-title {
+            font-size: 11.5px;
+            font-weight: 700;
+            color: #e2e8f0;
+        }
+
+        .screen-actions {
+            display: flex;
+            gap: 6px;
+        }
+
+        .mini-pill {
+            background: rgba(56, 189, 248, 0.15);
+            border: 1px solid rgba(56, 189, 248, 0.4);
+            color: var(--hydro-blue);
+            border-radius: 7px;
+            padding: 3px 9px;
+            font-size: 10.5px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        .mini-pill.streaming {
+            background: rgba(255, 0, 51, 0.25);
+            border-color: #ff0033;
+            color: #ff0033;
+        }
+
+        .screen-box {
+            width: 100%;
+            aspect-ratio: 16 / 8.2;
+            background: #03060c;
+            border-radius: 9px;
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .screen-box img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+            display: none;
+        }
+
+        .screen-placeholder {
+            font-size: 11.5px;
+            color: #64748b;
+            text-align: center;
+            padding: 8px;
+        }
+
+        .stats-card {
+            grid-column: span 3;
+            background: var(--card-bg);
+            border: 1px solid rgba(168, 85, 247, 0.3);
+            border-radius: 13px;
+            padding: 8px 11px;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+        }
+
+        .stat-col {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .stat-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 11px;
+            font-weight: 700;
+            color: #cbd5e1;
+        }
+
+        .stat-val {
+            font-weight: 800;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .stat-bar-bg {
+            width: 100%;
+            height: 6px;
+            background: rgba(255, 255, 255, 0.08);
+            border-radius: 6px;
+            overflow: hidden;
+        }
+
+        .stat-bar-fill {
+            height: 100%;
+            width: 0%;
+            border-radius: 6px;
+            transition: width 0.4s ease, background-color 0.4s ease;
+        }
+
+        .timer-banner {
+            grid-column: span 3;
+            background: rgba(245, 158, 11, 0.15);
+            border: 1px solid rgba(245, 158, 11, 0.45);
+            border-radius: 11px;
+            padding: 6px 12px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 11.5px;
+            font-weight: 700;
+            color: #fbbf24;
+        }
+
+        .timer-banner.inactive {
+            background: rgba(15, 23, 42, 0.5);
+            border-color: rgba(255, 255, 255, 0.08);
+            color: #94a3b8;
+        }
+
+        /* Action Grid Buttons */
+        .btn {
+            position: relative;
+            background: var(--card-bg);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 14px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 3px;
+            padding: 4px;
+            cursor: pointer;
+            transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+            overflow: hidden;
+            min-height: 0;
+        }
+
+        .btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 20%;
+            right: 20%;
+            height: 2px;
+            background: var(--btn-color, var(--hydro-blue));
+            box-shadow: 0 0 12px var(--btn-color, var(--hydro-blue));
+            border-radius: 0 0 4px 4px;
+            opacity: 0.85;
+        }
+
+        .btn:active {
+            transform: scale(0.92);
+        }
+
+        .btn.scene-active {
+            background: linear-gradient(135deg, rgba(83, 252, 24, 0.22), rgba(56, 189, 248, 0.22));
+            border: 1.5px solid var(--hydro-blue);
+        }
+
+        .btn.on-air {
+            background: linear-gradient(135deg, rgba(255, 0, 51, 0.35), rgba(153, 27, 27, 0.45));
+            border: 1.5px solid #ff0033;
+        }
+
+        .icon {
+            font-size: 19px;
+        }
+
+        .label {
+            font-size: 10px;
+            font-weight: 600;
+            color: #e2e8f0;
+            text-align: center;
+            line-height: 1.15;
+        }
+
+        .theme-hydro { --btn-color: #38bdf8; }
+        .theme-purple { --btn-color: #a855f7; }
+        .theme-kick { --btn-color: #53fc18; }
+        .theme-yt { --btn-color: #ff0033; }
+        .theme-discord { --btn-color: #5865F2; }
+        .theme-amber { --btn-color: #f59e0b; }
+    </style>
+</head>
+<body>
+
+    <!-- Token Pairing Overlay -->
+    <div id="authOverlay" class="modal-overlay">
+        <div class="modal-box">
+            <div class="modal-header">
+                <div class="modal-title">🔐 Tuğrul Deck Eşleştirme</div>
+            </div>
+            <div style="font-size:12px; color:#94a3b8; line-height:1.45;">
+                Güvenlik doğrulaması için PC klasöründeki <b>deck_token.txt</b> dosyasında bulunan erişim anahtarını girin:
+            </div>
+            <input type="password" id="tokenInput" class="auth-input" placeholder="Erişim anahtarını yapıştırın...">
+            <div class="auth-err" id="authErrText">Geçersiz erişim anahtarı! Tekrar deneyin.</div>
+            <button class="action-btn-full" onclick="submitToken()">Bağlan ve Kaydet</button>
+        </div>
+    </div>
+
+    <!-- Settings Modal (Version Update + Haptic + OBS Scene Mapping) -->
+    <div id="settingsModal" class="modal-overlay" onclick="if(event.target===this) closeSettings()">
+        <div class="modal-box">
+            <div class="modal-header">
+                <div class="modal-title">⚙️ Ayarlar</div>
+                <button class="close-modal-btn" onclick="closeSettings()">✕</button>
+            </div>
+
+            <!-- 1. Software Update Section -->
+            <div class="settings-section" id="updateSectionBox">
+                <div class="settings-label">
+                    <span>🚀 Uygulama Sürümü</span>
+                    <span class="ver-badge" id="versionBadgeText">v1.2.0</span>
+                </div>
+                <div style="font-size:11.5px; color:#94a3b8; line-height:1.45;" id="updateDescText">
+                    Uygulamanız güncel.
+                </div>
+                <div style="display:grid; grid-template-columns:1fr 1fr; gap:7px;">
+                    <button class="secondary-btn-full" onclick="sendCmd('check_update', null)">🔄 Kontrol Et</button>
+                    <button class="update-btn-full" id="applyUpdateBtn" style="display:none;" onclick="triggerApplyUpdate()">⬇️ Şimdi Güncelle</button>
+                </div>
+            </div>
+
+            <!-- 2. Haptic Feedback -->
+            <div class="settings-section">
+                <div class="settings-label">📳 Dokunma Geri Bildirimi</div>
+                <div class="toggle-row">
+                    <span>Titreşim Geri Bildirimi (Haptic)</span>
+                    <button class="switch-pill on" id="hapticToggleBtn" onclick="toggleHaptic()">AÇIK</button>
+                </div>
+            </div>
+
+            <!-- 3. OBS Scene Name Mapping -->
+            <div class="settings-section">
+                <div class="settings-label">🎥 OBS Sahne Adı Eşleştirme</div>
+                <div style="font-size:11px; color:#94a3b8; line-height:1.4;">
+                    OBS Studio içindeki sahne isimlerinizle birebir aynı olacak şekilde düzenleyin:
+                </div>
+
+                <div class="scene-field-group">
+                    <span class="scene-field-label">🚀 1. Sahne (Yayın Başlıyor)</span>
+                    <input type="text" id="sceneInput1" class="auth-input" placeholder="Yayın Başlıyor">
+                </div>
+
+                <div class="scene-field-group">
+                    <span class="scene-field-label">🎮 2. Sahne (Oyun Sahnesi)</span>
+                    <input type="text" id="sceneInput2" class="auth-input" placeholder="Sahne">
+                </div>
+
+                <div class="scene-field-group">
+                    <span class="scene-field-label">☕ 3. Sahne (Kısa Bir Mola)</span>
+                    <input type="text" id="sceneInput3" class="auth-input" placeholder="Mola">
+                </div>
+
+                <div class="scene-field-group">
+                    <span class="scene-field-label">💬 4. Sahne (Tam Ekran Sohbet)</span>
+                    <input type="text" id="sceneInput4" class="auth-input" placeholder="Sohbet">
+                </div>
+
+                <div style="display:grid; grid-template-columns:1fr 1fr; gap:7px; margin-top:4px;">
+                    <button class="secondary-btn-full" onclick="resetObsScenes()">Varsayılana Dön</button>
+                    <button class="action-btn-full" onclick="saveObsScenes()">Kaydet</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <header>
+        <div class="brand">TUĞRUL DECK</div>
+
+        <!-- General / Stream Mode Switcher -->
+        <div class="mode-switcher">
+            <button class="mode-btn active-genel" id="modeGenelBtn" onclick="setDeckMode('genel')">🎛️ Genel</button>
+            <button class="mode-btn" id="modeYayinBtn" onclick="setDeckMode('yayin')">🔴 Yayın</button>
+        </div>
+
+        <div class="header-badges">
+            <div class="mini-stat-pill" id="headerStatsPill">CPU --%</div>
+            <div class="status-badge">
+                <span class="dot" id="statusDot"></span>
+                <span id="statusText">Bağlanıyor</span>
+            </div>
+            <button class="gear-btn" onclick="openSettings()" title="Ayarlar">
+                ⚙️
+                <span class="update-dot" id="headerUpdateDot"></span>
+            </button>
+        </div>
+    </header>
+
+    <!-- Navigation Tabs (General Mode) -->
+    <div class="tabs" id="normalTabsBar">
+        <button class="tab-btn active" id="btnTabGenel" onclick="switchTab('genel', this)">🎛️ Genel</button>
+        <button class="tab-btn" id="btnTabObs" onclick="switchTab('obs', this)">🎥 OBS</button>
+        <button class="tab-btn" id="btnTabChat" onclick="switchTab('chat', this)">
+            💬 Chat
+            <span class="unread-badge" id="chatUnreadBadge">0</span>
+        </button>
+        <button class="tab-btn" id="btnTabHesaplar" onclick="switchTab('hesaplar', this)">🌐 Hesaplar</button>
+        <button class="tab-btn" id="btnTabSistem" onclick="switchTab('sistem', this)">👁️ Ekran</button>
+    </div>
+
+    <!-- Stream Mode Top OBS Controls -->
+    <div id="stream-obs-panel">
+        <div class="stream-obs-grid">
+            <div class="btn theme-purple obs-scene-btn" data-scene-slot="1" data-scene="Yayın Başlıyor" onclick="triggerObsSceneSlot(1)">
+                <span class="icon">🚀</span>
+                <span class="label obs-scene-label">Yayın Başlıyor</span>
+            </div>
+
+            <div class="btn theme-kick obs-scene-btn" data-scene-slot="2" data-scene="Sahne" onclick="triggerObsSceneSlot(2)">
+                <span class="icon">🎮</span>
+                <span class="label obs-scene-label">Oyun Sahnesi</span>
+            </div>
+
+            <div class="btn theme-amber obs-scene-btn" data-scene-slot="3" data-scene="Mola" onclick="triggerObsSceneSlot(3)">
+                <span class="icon">☕</span>
+                <span class="label obs-scene-label">Kısa Bir Mola</span>
+            </div>
+
+            <div class="btn theme-hydro obs-scene-btn" data-scene-slot="4" data-scene="Sohbet" onclick="triggerObsSceneSlot(4)">
+                <span class="icon">💬</span>
+                <span class="label obs-scene-label">Tam Ekran Sohbet</span>
+            </div>
+
+            <div class="btn theme-yt obs-stream-btn" onclick="sendCmd('obs_toggle', 'stream')">
+                <span class="icon obs-stream-icon">📡</span>
+                <span class="label obs-stream-label">Yayın Başlat</span>
+            </div>
+
+            <div class="btn theme-yt obs-record-btn" onclick="sendCmd('obs_toggle', 'record')">
+                <span class="icon obs-record-icon">⏺️</span>
+                <span class="label obs-record-label">Kayıt Başlat</span>
+            </div>
+        </div>
+
+        <div class="stream-quick-strip">
+            <div class="strip-item" onclick="sendCmd('press', 'f14')" style="cursor:pointer;">
+                <span style="font-size:15px;">🎙️</span>
+                <span>Mic Sustur (F14)</span>
+            </div>
+            <div class="strip-item">
+                <button class="mute-toggle" id="streamMuteBtn" onclick="sendCmd('toggle_mute', null)">🔊</button>
+                <span id="streamVolText" style="color:var(--kick-green);">%--</span>
+            </div>
+            <div class="status-badge">
+                <span class="dot" id="streamObsDot"></span>
+                <span id="streamObsText">OBS</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- TAB 1: GENERAL CONTROLS -->
+    <div id="tab-genel" class="deck-page active">
+        <div class="slider-card">
+            <div class="slider-header">
+                <div class="slider-title">
+                    <button class="mute-toggle" id="muteBtn" onclick="sendCmd('toggle_mute', null)">🔊</button>
+                    <span>Sistem Sesi</span>
+                </div>
+                <div class="slider-percent" id="volPercent">%--</div>
+            </div>
+            <input type="range" id="volSlider" min="0" max="100" value="50" oninput="onSliderInput(this.value)">
+        </div>
+
+        <div class="slider-card brightness-card" id="brightnessCard">
+            <div class="slider-header">
+                <div class="slider-title">
+                    <span style="font-size:13px;">☀️</span>
+                    <span>Ekran Parlaklığı</span>
+                </div>
+                <div class="slider-percent amber" id="brightPercent">%--</div>
+            </div>
+            <input type="range" class="amber-slider" id="brightSlider" min="0" max="100" value="80" oninput="onBrightnessInput(this.value)">
+        </div>
+
+        <div class="music-widget" id="musicWidget">
+            <div class="music-left">
+                <div class="eq-box">
+                    <div class="eq-bar"></div>
+                    <div class="eq-bar"></div>
+                    <div class="eq-bar"></div>
+                    <div class="eq-bar"></div>
+                </div>
+                <div class="track-info">
+                    <div class="track-title" id="trackTitle">Şu an bir şey çalmıyor</div>
+                    <div class="track-artist" id="trackArtist">Browser • Media Session</div>
+                </div>
+            </div>
+
+            <div class="music-controls">
+                <button class="m-btn" onclick="sendCmd('press', 'prevtrack')" title="Previous Track">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><path d="M6 6h2v12H6zm3.5 6l8.5 6V6z"/></svg>
+                </button>
+
+                <button class="m-btn play-main" id="playPauseBtn" onclick="sendCmd('press', 'playpause')" title="Play / Pause">
+                    <svg id="playIcon" width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
+                </button>
+
+                <button class="m-btn" onclick="sendCmd('press', 'nexttrack')" title="Next Track">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><path d="M6 18l8.5-6L6 6v12zM16 6v12h2V6h-2z"/></svg>
+                </button>
+            </div>
+        </div>
+
+        <div class="btn theme-discord" onclick="sendCmd('press', 'f14')">
+            <span class="icon">🎙️</span>
+            <span class="label">Mic Sustur</span>
+        </div>
+
+        <div class="btn theme-amber" onclick="sendCmd('app', 'snip')">
+            <span class="icon">📸</span>
+            <span class="label">Ekran Alıntısı</span>
+        </div>
+
+        <div class="btn theme-purple" onclick="sendCmd('hotkey', 'desktop')">
+            <span class="icon">🖥️</span>
+            <span class="label">Masaüstü</span>
+        </div>
+
+        <div class="btn theme-discord" onclick="sendCmd('app', 'discord')">
+            <span class="icon">💬</span>
+            <span class="label">Discord</span>
+        </div>
+
+        <div class="btn theme-hydro" onclick="sendCmd('app', 'vscode')">
+            <span class="icon">⚡</span>
+            <span class="label">VS Code</span>
+        </div>
+
+        <div class="btn theme-hydro" onclick="sendCmd('app', 'genshin')">
+            <span class="icon">✨</span>
+            <span class="label">Genshin Impact</span>
+        </div>
+
+        <div class="btn theme-amber" onclick="sendCmd('hotkey', 'taskmgr')">
+            <span class="icon">📊</span>
+            <span class="label">Görev Yön.</span>
+        </div>
+
+        <div class="btn theme-purple" onclick="sendCmd('hotkey', 'explorer')">
+            <span class="icon">📁</span>
+            <span class="label">Dosyalar</span>
+        </div>
+
+        <div class="btn theme-yt" onclick="sendCmd('hotkey', 'lock')">
+            <span class="icon">🔒</span>
+            <span class="label">PC Kilitle</span>
+        </div>
+    </div>
+
+    <!-- TAB 2: OBS STUDIO CONTROLS -->
+    <div id="tab-obs" class="deck-page">
+        <div class="btn theme-purple obs-scene-btn" data-scene-slot="1" data-scene="Yayın Başlıyor" onclick="triggerObsSceneSlot(1)">
+            <span class="icon">🚀</span>
+            <span class="label obs-scene-label">Yayın Başlıyor</span>
+        </div>
+
+        <div class="btn theme-hydro obs-scene-btn" data-scene-slot="2" data-scene="Sahne" onclick="triggerObsSceneSlot(2)">
+            <span class="icon">🎮</span>
+            <span class="label obs-scene-label">Oyun Sahnesi</span>
+        </div>
+
+        <div class="btn theme-amber obs-scene-btn" data-scene-slot="3" data-scene="Mola" onclick="triggerObsSceneSlot(3)">
+            <span class="icon">☕</span>
+            <span class="label obs-scene-label">Kısa Bir Mola</span>
+        </div>
+
+        <div class="btn theme-purple obs-scene-btn" data-scene-slot="4" data-scene="Sohbet" onclick="triggerObsSceneSlot(4)">
+            <span class="icon">💬</span>
+            <span class="label obs-scene-label">Tam Ekran Sohbet</span>
+        </div>
+
+        <div class="btn theme-yt obs-stream-btn" onclick="sendCmd('obs_toggle', 'stream')">
+            <span class="icon obs-stream-icon">📡</span>
+            <span class="label obs-stream-label">Yayın Başlat</span>
+        </div>
+
+        <div class="btn theme-yt obs-record-btn" onclick="sendCmd('obs_toggle', 'record')">
+            <span class="icon obs-record-icon">⏺️</span>
+            <span class="label obs-record-label">Kayıt Başlat</span>
+        </div>
+    </div>
+
+    <!-- TAB 3: LIVE KICK CHAT -->
+    <div id="tab-chat" class="deck-page">
+        <div class="chat-header-bar">
+            <div class="chat-channel-info">
+                <span class="dot" id="kickChatDot"></span>
+                <span id="kickChatStatus">kick.com</span>
+            </div>
+            <div style="display:flex; gap:6px;">
+                <button class="mini-pill" style="border-color:rgba(83,252,24,0.4); color:#53fc18;" onclick="sendCmd('app', 'kick_popout')">PC'de Aç</button>
+                <button class="mini-pill" style="border-color:rgba(239,68,68,0.4); color:#ef4444;" onclick="sendCmd('clear_chat', null)">Temizle</button>
+            </div>
+        </div>
+
+        <div class="chat-messages-box" id="chatMessagesBox">
+            <div class="chat-empty" id="chatEmptyState">
+                🟢 Kick sohbet odasına bağlanıldı.<br>
+                Kanalına gelen mesajlar anlık olarak burada akacak.
+            </div>
+        </div>
+    </div>
+
+    <!-- TAB 4: QUICK PLATFORM LINKS -->
+    <div id="tab-hesaplar" class="deck-page">
+        <div class="btn theme-kick" onclick="sendCmd('app', 'kick_channel')">
+            <span class="icon">🟢</span>
+            <span class="label">Kick Kanalım</span>
+        </div>
+
+        <div class="btn theme-kick" onclick="sendCmd('app', 'kick_dashboard')">
+            <span class="icon">📊</span>
+            <span class="label">Kick Panel</span>
+        </div>
+
+        <div class="btn theme-yt" onclick="sendCmd('app', 'yt_channel')">
+            <span class="icon">▶️</span>
+            <span class="label">YouTube Kanalım</span>
+        </div>
+
+        <div class="btn theme-yt" onclick="sendCmd('app', 'yt_studio')">
+            <span class="icon">🎬</span>
+            <span class="label">YT Studio</span>
+        </div>
+
+        <div class="btn theme-purple" onclick="sendCmd('app', 'github')">
+            <span class="icon">💻</span>
+            <span class="label">GitHub</span>
+        </div>
+
+        <div class="btn theme-hydro" onclick="sendCmd('app', 'yt_music')">
+            <span class="icon">🎵</span>
+            <span class="label">YT Music</span>
+        </div>
+    </div>
+
+    <!-- TAB 5: LIVE SCREEN PREVIEW, HARDWARE MONITOR & POWER TIMER -->
+    <div id="tab-sistem" class="deck-page">
+        <div class="screen-card">
+            <div class="screen-header">
+                <span class="screen-title">👁️ PC Ekran Önizleme</span>
+                <div class="screen-actions">
+                    <button class="mini-pill" onclick="sendCmd('get_screen', null)">🔄 Yenile</button>
+                    <button class="mini-pill" id="liveStreamBtn" onclick="toggleLivePeek()">▶️ Canlı İzle</button>
+                </div>
+            </div>
+            <div class="screen-box" onclick="sendCmd('get_screen', null)">
+                <img id="screenPreviewImg" alt="PC Screen Preview">
+                <div class="screen-placeholder" id="screenPlaceholder">
+                    Görüntü almak için "Yenile"ye veya<br>"Canlı İzle"ye dokun
+                </div>
+            </div>
+        </div>
+
+        <div class="stats-card">
+            <div class="stat-col">
+                <div class="stat-top">
+                    <span>⚡ CPU Yükü</span>
+                    <span class="stat-val" id="cpuValText" style="color:#38bdf8;">%0</span>
+                </div>
+                <div class="stat-bar-bg">
+                    <div class="stat-bar-fill" id="cpuBarFill" style="background:#38bdf8;"></div>
+                </div>
+            </div>
+            <div class="stat-col">
+                <div class="stat-top">
+                    <span>🧠 RAM</span>
+                    <span class="stat-val" id="ramValText" style="color:#a855f7;">0 / 0 GB</span>
+                </div>
+                <div class="stat-bar-bg">
+                    <div class="stat-bar-fill" id="ramBarFill" style="background:#a855f7;"></div>
+                </div>
+            </div>
+        </div>
+
+        <div class="timer-banner inactive" id="timerBanner">
+            <span id="timerText">⏱️ Aktif kapatma sayacı yok</span>
+            <button class="mini-pill" id="cancelTimerBtn" style="display:none; border-color:#ef4444; color:#ef4444;" onclick="sendCmd('power', {cmd: 'cancel_shutdown'})">İptal Et</button>
+        </div>
+
+        <div class="btn theme-amber" onclick="sendCmd('power', {cmd: 'schedule_shutdown', minutes: 30})">
+            <span class="icon">⏳</span>
+            <span class="label">30 Dk Sonra Kapat</span>
+        </div>
+
+        <div class="btn theme-amber" onclick="sendCmd('power', {cmd: 'schedule_shutdown', minutes: 60})">
+            <span class="icon">⏰</span>
+            <span class="label">1 Saat Sonra Kapat</span>
+        </div>
+
+        <div class="btn theme-purple" onclick="sendCmd('power', {cmd: 'schedule_shutdown', minutes: 120})">
+            <span class="icon">🌙</span>
+            <span class="label">2 Saat Sonra Kapat</span>
+        </div>
+
+        <div class="btn theme-hydro" onclick="sendCmd('power', {cmd: 'sleep_now'})">
+            <span class="icon">💤</span>
+            <span class="label">Hemen Uyut</span>
+        </div>
+
+        <div class="btn theme-yt" onclick="sendCmd('power', {cmd: 'cancel_shutdown'})">
+            <span class="icon">🛑</span>
+            <span class="label">Sayacı İptal Et</span>
+        </div>
+
+        <div class="btn theme-discord" onclick="sendCmd('hotkey', 'lock')">
+            <span class="icon">🔒</span>
+            <span class="label">Ekranı Kilitle</span>
+        </div>
+    </div>
+
+    <script>
+        const PC_IP = window.location.hostname; 
+        let ws = null;
+        let isDraggingSlider = false;
+        let isDraggingBright = false;
+        let livePeekInterval = null;
+        let currentTab = 'genel';
+        let currentDeckMode = 'genel';
+        let unreadChatCount = 0;
+
+        let hapticEnabled = localStorage.getItem('tugrul_deck_haptic') !== 'false';
+
+        const DEFAULT_OBS_SCENES = {
+            1: "Yayın Başlıyor",
+            2: "Sahne",
+            3: "Mola",
+            4: "Sohbet"
+        };
+
+        let obsScenes = Object.assign({}, DEFAULT_OBS_SCENES);
+        try {
+            const storedScenes = JSON.parse(localStorage.getItem('tugrul_deck_obs_scenes') || 'null');
+            if (storedScenes && typeof storedScenes === 'object') {
+                obsScenes = Object.assign({}, DEFAULT_OBS_SCENES, storedScenes);
+            }
+        } catch (e) {}
+
+        const authOverlay = document.getElementById('authOverlay');
+        const tokenInput = document.getElementById('tokenInput');
+        const authErrText = document.getElementById('authErrText');
+        const settingsModal = document.getElementById('settingsModal');
+        const hapticToggleBtn = document.getElementById('hapticToggleBtn');
+
+        const headerUpdateDot = document.getElementById('headerUpdateDot');
+        const updateSectionBox = document.getElementById('updateSectionBox');
+        const versionBadgeText = document.getElementById('versionBadgeText');
+        const updateDescText = document.getElementById('updateDescText');
+        const applyUpdateBtn = document.getElementById('applyUpdateBtn');
+
+        const statusDot = document.getElementById('statusDot');
+        const statusText = document.getElementById('statusText');
+        const headerStatsPill = document.getElementById('headerStatsPill');
+
+        const modeGenelBtn = document.getElementById('modeGenelBtn');
+        const modeYayinBtn = document.getElementById('modeYayinBtn');
+
+        const volSlider = document.getElementById('volSlider');
+        const volPercent = document.getElementById('volPercent');
+        const muteBtn = document.getElementById('muteBtn');
+        const streamMuteBtn = document.getElementById('streamMuteBtn');
+        const streamVolText = document.getElementById('streamVolText');
+
+        const brightSlider = document.getElementById('brightSlider');
+        const brightPercent = document.getElementById('brightPercent');
+
+        const cpuValText = document.getElementById('cpuValText');
+        const cpuBarFill = document.getElementById('cpuBarFill');
+        const ramValText = document.getElementById('ramValText');
+        const ramBarFill = document.getElementById('ramBarFill');
+
+        const musicWidget = document.getElementById('musicWidget');
+        const trackTitle = document.getElementById('trackTitle');
+        const trackArtist = document.getElementById('trackArtist');
+        const playIcon = document.getElementById('playIcon');
+
+        const streamObsDot = document.getElementById('streamObsDot');
+        const streamObsText = document.getElementById('streamObsText');
+
+        const screenPreviewImg = document.getElementById('screenPreviewImg');
+        const screenPlaceholder = document.getElementById('screenPlaceholder');
+        const liveStreamBtn = document.getElementById('liveStreamBtn');
+
+        const timerBanner = document.getElementById('timerBanner');
+        const timerText = document.getElementById('timerText');
+        const cancelTimerBtn = document.getElementById('cancelTimerBtn');
+
+        const chatMessagesBox = document.getElementById('chatMessagesBox');
+        const chatUnreadBadge = document.getElementById('chatUnreadBadge');
+        const kickChatDot = document.getElementById('kickChatDot');
+        const kickChatStatus = document.getElementById('kickChatStatus');
+
+        const SVG_PLAY = '<path d="M8 5v14l11-7z"/>';
+        const SVG_PAUSE = '<path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/>';
+
+        volSlider.addEventListener('touchstart', () => { isDraggingSlider = true; });
+        volSlider.addEventListener('touchend', () => { setTimeout(() => { isDraggingSlider = false; }, 200); });
+
+        brightSlider.addEventListener('touchstart', () => { isDraggingBright = true; });
+        brightSlider.addEventListener('touchend', () => { setTimeout(() => { isDraggingBright = false; }, 300); });
+
+        function triggerVibrate(ms) {
+            if (hapticEnabled && navigator.vibrate) {
+                navigator.vibrate(ms);
+            }
+        }
+
+        function openSettings() {
+            triggerVibrate(20);
+            updateHapticButton();
+            document.getElementById('sceneInput1').value = obsScenes[1];
+            document.getElementById('sceneInput2').value = obsScenes[2];
+            document.getElementById('sceneInput3').value = obsScenes[3];
+            document.getElementById('sceneInput4').value = obsScenes[4];
+            settingsModal.style.display = 'flex';
+        }
+
+        function closeSettings() {
+            settingsModal.style.display = 'none';
+        }
+
+        function updateVersionUI(info) {
+            if (info.update_available) {
+                headerUpdateDot.style.display = 'block';
+                updateSectionBox.classList.add('update-highlight');
+                versionBadgeText.textContent = `v${info.current} → v${info.latest}`;
+                versionBadgeText.classList.add('new');
+                updateDescText.textContent = info.notes || `Yeni sürüm (v${info.latest}) yayınlandı!`;
+                applyUpdateBtn.style.display = 'block';
+                applyUpdateBtn.disabled = false;
+                applyUpdateBtn.textContent = '⬇️ Şimdi Güncelle';
+            } else {
+                headerUpdateDot.style.display = 'none';
+                updateSectionBox.classList.remove('update-highlight');
+                versionBadgeText.textContent = `v${info.current}`;
+                versionBadgeText.classList.remove('new');
+                updateDescText.textContent = 'Uygulamanız en güncel sürümde.';
+                applyUpdateBtn.style.display = 'none';
+            }
+        }
+
+        function triggerApplyUpdate() {
+            triggerVibrate(40);
+            applyUpdateBtn.disabled = true;
+            applyUpdateBtn.textContent = '⏳ İndiriliyor...';
+            sendCmd('apply_update', null);
+        }
+
+        function toggleHaptic() {
+            hapticEnabled = !hapticEnabled;
+            localStorage.setItem('tugrul_deck_haptic', hapticEnabled);
+            if (hapticEnabled) triggerVibrate(30);
+            updateHapticButton();
+        }
+
+        function updateHapticButton() {
+            if (hapticEnabled) {
+                hapticToggleBtn.textContent = 'AÇIK';
+                hapticToggleBtn.classList.add('on');
+            } else {
+                hapticToggleBtn.textContent = 'KAPALI';
+                hapticToggleBtn.classList.remove('on');
+            }
+        }
+
+        function applyObsSceneNamesToUI() {
+            document.querySelectorAll('.obs-scene-btn').forEach(btn => {
+                const slot = Number(btn.dataset.sceneSlot);
+                const sceneName = obsScenes[slot] || DEFAULT_OBS_SCENES[slot];
+                btn.dataset.scene = sceneName;
+                const labelEl = btn.querySelector('.obs-scene-label');
+                if (labelEl) {
+                    labelEl.textContent = sceneName;
+                }
+            });
+        }
+
+        function saveObsScenes() {
+            triggerVibrate(30);
+            obsScenes[1] = document.getElementById('sceneInput1').value.trim() || DEFAULT_OBS_SCENES[1];
+            obsScenes[2] = document.getElementById('sceneInput2').value.trim() || DEFAULT_OBS_SCENES[2];
+            obsScenes[3] = document.getElementById('sceneInput3').value.trim() || DEFAULT_OBS_SCENES[3];
+            obsScenes[4] = document.getElementById('sceneInput4').value.trim() || DEFAULT_OBS_SCENES[4];
+            localStorage.setItem('tugrul_deck_obs_scenes', JSON.stringify(obsScenes));
+            applyObsSceneNamesToUI();
+            closeSettings();
+        }
+
+        function resetObsScenes() {
+            triggerVibrate(25);
+            obsScenes = Object.assign({}, DEFAULT_OBS_SCENES);
+            localStorage.setItem('tugrul_deck_obs_scenes', JSON.stringify(obsScenes));
+            document.getElementById('sceneInput1').value = obsScenes[1];
+            document.getElementById('sceneInput2').value = obsScenes[2];
+            document.getElementById('sceneInput3').value = obsScenes[3];
+            document.getElementById('sceneInput4').value = obsScenes[4];
+            applyObsSceneNamesToUI();
+        }
+
+        function triggerObsSceneSlot(slot) {
+            const targetScene = obsScenes[slot] || DEFAULT_OBS_SCENES[slot];
+            sendCmd('obs_scene', targetScene);
+        }
+
+        function submitToken() {
+            const val = tokenInput.value.trim();
+            if (!val) return;
+            localStorage.setItem('tugrul_deck_token', val);
+            authErrText.style.display = 'none';
+            if (ws && ws.readyState === WebSocket.OPEN) {
+                ws.send(JSON.stringify({ action: 'auth', value: val }));
+            } else {
+                connect();
+            }
+        }
+
+        function setDeckMode(mode) {
+            try {
+                triggerVibrate(20);
+                currentDeckMode = mode;
+                localStorage.setItem('tugrul_deck_mode', mode);
+
+                if (mode === 'yayin') {
+                    if (livePeekInterval) toggleLivePeek();
+                    document.body.classList.add('stream-theme');
+                    modeGenelBtn.className = 'mode-btn';
+                    modeYayinBtn.className = 'mode-btn active-yayin';
+                    document.querySelectorAll('.deck-page').forEach(p => p.classList.remove('active'));
+                    document.getElementById('tab-chat').classList.add('active');
+                    unreadChatCount = 0;
+                    chatUnreadBadge.style.display = 'none';
+                    chatMessagesBox.scrollTop = chatMessagesBox.scrollHeight;
+                } else {
+                    document.body.classList.remove('stream-theme');
+                    modeGenelBtn.className = 'mode-btn active-genel';
+                    modeYayinBtn.className = 'mode-btn';
+                    document.querySelectorAll('.deck-page').forEach(p => p.classList.remove('active'));
+                    const activePage = document.getElementById('tab-' + currentTab);
+                    if (activePage) activePage.classList.add('active');
+                }
+            } catch (e) {
+                console.error("Mode switch error:", e);
+            }
+        }
+
+        function sanitizeHexColor(rawColor) {
+            return /^#[0-9a-fA-F]{3,8}$/.test(String(rawColor || '')) ? rawColor : '#53fc18';
+        }
+
+        function appendChatMessage(msg, isHistory = false) {
+            const empty = chatMessagesBox.querySelector('.chat-empty');
+            if (empty) empty.remove();
+
+            const safeColor = sanitizeHexColor(msg.color);
+            const line = document.createElement('div');
+            line.className = 'chat-line';
+            line.style.setProperty('--user-color', safeColor);
+
+            const timeSpan = document.createElement('span');
+            timeSpan.className = 'chat-time';
+            timeSpan.textContent = String(msg.time || '');
+            line.appendChild(timeSpan);
+
+            if (Array.isArray(msg.badges)) {
+                if (msg.badges.includes('broadcaster')) {
+                    const b = document.createElement('span');
+                    b.className = 'chat-badge badge-broadcaster';
+                    b.textContent = 'YAYINCI';
+                    line.appendChild(b);
+                }
+                if (msg.badges.includes('moderator')) {
+                    const b = document.createElement('span');
+                    b.className = 'chat-badge badge-moderator';
+                    b.textContent = 'MOD';
+                    line.appendChild(b);
+                }
+                if (msg.badges.includes('subscriber')) {
+                    const b = document.createElement('span');
+                    b.className = 'chat-badge badge-subscriber';
+                    b.textContent = 'SUB';
+                    line.appendChild(b);
+                }
+            }
+
+            const userSpan = document.createElement('span');
+            userSpan.className = 'chat-user';
+            userSpan.style.color = safeColor;
+            userSpan.textContent = `${String(msg.user || 'Viewer')}: `;
+            line.appendChild(userSpan);
+
+            const textSpan = document.createElement('span');
+            textSpan.className = 'chat-text';
+            textSpan.textContent = String(msg.text || '').replace(/\[emote:\d+:([^\]]+)\]/g, ':$1:');
+            line.appendChild(textSpan);
+
+            chatMessagesBox.appendChild(line);
+            chatMessagesBox.scrollTop = chatMessagesBox.scrollHeight;
+
+            if (!isHistory && currentDeckMode !== 'yayin' && currentTab !== 'chat') {
+                unreadChatCount++;
+                chatUnreadBadge.textContent = unreadChatCount > 99 ? '99+' : unreadChatCount;
+                chatUnreadBadge.style.display = 'inline-block';
+            }
+        }
+
+        function updateSliderVisual(val, muted) {
+            volSlider.value = val;
+            const activeColor = currentDeckMode === 'yayin' ? '#53fc18' : '#38bdf8';
+            const color = muted ? '#ef4444' : activeColor;
+            volSlider.style.background = `linear-gradient(to right, ${color} ${val}%, rgba(255,255,255,0.1) ${val}%)`;
+            
+            if (muted) {
+                volPercent.textContent = "SESSİZ";
+                volPercent.classList.add('muted');
+                muteBtn.textContent = "🔇";
+                muteBtn.classList.add('muted');
+                streamMuteBtn.textContent = "🔇";
+                streamMuteBtn.classList.add('muted');
+                streamVolText.textContent = "SESSİZ";
+                streamVolText.style.color = "#ef4444";
+            } else {
+                volPercent.textContent = `%${val}`;
+                volPercent.classList.remove('muted');
+                const icon = val > 50 ? "🔊" : (val > 0 ? "🔉" : "🔈");
+                muteBtn.textContent = icon;
+                muteBtn.classList.remove('muted');
+                streamMuteBtn.textContent = icon;
+                streamMuteBtn.classList.remove('muted');
+                streamVolText.textContent = `%${val}`;
+                streamVolText.style.color = "#53fc18";
+            }
+        }
+
+        function updateBrightnessVisual(val, supported = true) {
+            brightSlider.value = val;
+            brightSlider.style.background = `linear-gradient(to right, #f59e0b ${val}%, rgba(255,255,255,0.1) ${val}%)`;
+            brightPercent.textContent = supported ? `%${val}` : "Destek Yok";
+        }
+
+        function updateStatsVisual(data) {
+            headerStatsPill.textContent = `CPU %${data.cpu}`;
+
+            const cpuColor = data.cpu > 80 ? '#ef4444' : (data.cpu > 55 ? '#f59e0b' : '#38bdf8');
+            cpuValText.textContent = `%${data.cpu}`;
+            cpuValText.style.color = cpuColor;
+            cpuBarFill.style.width = `${data.cpu}%`;
+            cpuBarFill.style.backgroundColor = cpuColor;
+
+            const ramColor = data.ram_pct > 85 ? '#ef4444' : (data.ram_pct > 65 ? '#f59e0b' : '#a855f7');
+            ramValText.textContent = `${data.ram_used}/${data.ram_total} GB`;
+            ramValText.style.color = ramColor;
+            ramBarFill.style.width = `${data.ram_pct}%`;
+            ramBarFill.style.backgroundColor = ramColor;
+        }
+
+        function updateMediaVisual(title, artist, playing) {
+            trackTitle.textContent = title;
+            trackArtist.textContent = artist;
+            if (playing) {
+                musicWidget.classList.add('playing');
+                playIcon.innerHTML = SVG_PAUSE;
+            } else {
+                musicWidget.classList.remove('playing');
+                playIcon.innerHTML = SVG_PLAY;
+            }
+        }
+
+        function updateObsVisual(data) {
+            const streamBtns = document.querySelectorAll('.obs-stream-btn');
+            const streamIcons = document.querySelectorAll('.obs-stream-icon');
+            const streamLabels = document.querySelectorAll('.obs-stream-label');
+            const recordBtns = document.querySelectorAll('.obs-record-btn');
+            const recordIcons = document.querySelectorAll('.obs-record-icon');
+            const recordLabels = document.querySelectorAll('.obs-record-label');
+
+            if (!data.connected) {
+                streamObsDot.className = 'dot';
+                streamObsText.textContent = "OBS Kapalı";
+                streamObsText.style.color = "#94a3b8";
+                document.querySelectorAll('.obs-scene-btn').forEach(b => b.classList.remove('scene-active'));
+                streamBtns.forEach(b => b.classList.remove('on-air'));
+                recordBtns.forEach(b => b.classList.remove('on-air'));
+                streamLabels.forEach(l => l.textContent = "Yayın Başlat");
+                recordLabels.forEach(l => l.textContent = "Kayıt Başlat");
+                return;
+            }
+
+            if (data.streaming) {
+                streamObsDot.className = 'dot live';
+                streamObsText.textContent = "CANLI";
+                streamObsText.style.color = "#ff0033";
+                streamBtns.forEach(b => b.classList.add('on-air'));
+                streamIcons.forEach(i => i.textContent = "🔴");
+                streamLabels.forEach(l => l.textContent = "YAYINDA (Bitir)");
+            } else {
+                streamObsDot.className = 'dot connected';
+                streamObsText.textContent = "OBS Hazır";
+                streamObsText.style.color = "#53fc18";
+                streamBtns.forEach(b => b.classList.remove('on-air'));
+                streamIcons.forEach(i => i.textContent = "📡");
+                streamLabels.forEach(l => l.textContent = "Yayın Başlat");
+            }
+
+            if (data.recording) {
+                recordBtns.forEach(b => b.classList.add('on-air'));
+                recordIcons.forEach(i => i.textContent = "⏹️");
+                recordLabels.forEach(l => l.textContent = "KAYITTA (Bitir)");
+            } else {
+                recordBtns.forEach(b => b.classList.remove('on-air'));
+                recordIcons.forEach(i => i.textContent = "⏺️");
+                recordLabels.forEach(l => l.textContent = "Kayıt Başlat");
+            }
+
+            document.querySelectorAll('.obs-scene-btn').forEach(btn => {
+                if (btn.dataset.scene === data.scene) {
+                    btn.classList.add('scene-active');
+                } else {
+                    btn.classList.remove('scene-active');
+                }
+            });
+        }
+
+        function updatePowerVisual(data) {
+            if (data.active && data.remaining > 0) {
+                const mins = Math.floor(data.remaining / 60);
+                const secs = data.remaining % 60;
+                const formatted = `${mins} dk ${secs < 10 ? '0' : ''}${secs} sn`;
+                timerBanner.classList.remove('inactive');
+                timerText.textContent = `⏳ Kapanmaya: ${formatted}`;
+                cancelTimerBtn.style.display = 'inline-block';
+            } else {
+                timerBanner.classList.add('inactive');
+                timerText.textContent = "⏱️ Aktif kapatma sayacı yok";
+                cancelTimerBtn.style.display = 'none';
+            }
+        }
+
+        function toggleLivePeek() {
+            if (livePeekInterval) {
+                clearInterval(livePeekInterval);
+                livePeekInterval = null;
+                liveStreamBtn.textContent = "▶️ Canlı İzle";
+                liveStreamBtn.classList.remove('streaming');
+            } else {
+                sendCmd('get_screen', null);
+                livePeekInterval = setInterval(() => sendCmd('get_screen', null), 550);
+                liveStreamBtn.textContent = "⏹️ Durdur";
+                liveStreamBtn.classList.add('streaming');
+            }
+        }
+
+        function onSliderInput(val) {
+            updateSliderVisual(val, false);
+            sendCmd('set_volume', Number(val));
+        }
+
+        function onBrightnessInput(val) {
+            updateBrightnessVisual(val, true);
+            sendCmd('set_brightness', Number(val));
+        }
+
+        function switchTab(tabName, btnElement) {
+            triggerVibrate(20);
+            currentTab = tabName;
+
+            if (tabName !== 'sistem' && livePeekInterval) {
+                toggleLivePeek();
+            }
+
+            document.querySelectorAll('.deck-page').forEach(page => page.classList.remove('active'));
+            document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+            
+            document.getElementById('tab-' + tabName).classList.add('active');
+            btnElement.classList.add('active');
+
+            if (tabName === 'sistem') {
+                sendCmd('get_screen', null);
+            } else if (tabName === 'chat') {
+                unreadChatCount = 0;
+                chatUnreadBadge.style.display = 'none';
+                chatMessagesBox.scrollTop = chatMessagesBox.scrollHeight;
+            }
+        }
+
+        function sendCmd(action, value) {
+            if (action !== 'set_volume' && action !== 'set_brightness' && action !== 'get_screen') {
+                triggerVibrate(35);
+            }
+            if (ws && ws.readyState === WebSocket.OPEN) {
+                ws.send(JSON.stringify({ action: action, value: value }));
+            }
+        }
+
+        function connect() {
+            const targetIp = PC_IP || "127.0.0.1";
+            ws = new WebSocket(`ws://${targetIp}:8765`);
+
+            ws.onmessage = (event) => {
+                try {
+                    const data = JSON.parse(event.data);
+                    if (data.type === "auth_required") {
+                        const urlParams = new URLSearchParams(window.location.search);
+                        const qrToken = urlParams.get('token');
+                        if (qrToken) {
+                            localStorage.setItem('tugrul_deck_token', qrToken);
+                            window.history.replaceState({}, document.title, "/");
+                        }
+                        const savedToken = qrToken || localStorage.getItem('tugrul_deck_token');
+                        if (savedToken) {
+                            ws.send(JSON.stringify({ action: 'auth', value: savedToken }));
+                        } else {
+                            authOverlay.style.display = 'flex';
+                        }
+                    } else if (data.type === "auth_ok") {
+                        authOverlay.style.display = 'none';
+                        statusDot.classList.add('connected');
+                        statusText.textContent = "Bağlı";
+                        statusText.style.color = "#22c55e";
+                    } else if (data.type === "auth_failed") {
+                        localStorage.removeItem('tugrul_deck_token');
+                        authErrText.style.display = 'block';
+                        authOverlay.style.display = 'flex';
+                    } else if (data.type === "version_info") {
+                        updateVersionUI(data);
+                    } else if (data.type === "update_status") {
+                        updateDescText.textContent = data.message;
+                        if (data.status === "restarting") {
+                            setTimeout(() => window.location.reload(), 2500);
+                        } else if (data.status === "error") {
+                            applyUpdateBtn.disabled = false;
+                            applyUpdateBtn.textContent = '⬇️ Tekrar Dene';
+                        }
+                    } else if (data.type === "volume_update" && !isDraggingSlider) {
+                        updateSliderVisual(data.level, data.muted);
+                    } else if (data.type === "brightness_update" && !isDraggingBright) {
+                        updateBrightnessVisual(data.level, data.supported);
+                    } else if (data.type === "stats_update") {
+                        updateStatsVisual(data);
+                    } else if (data.type === "media_update") {
+                        updateMediaVisual(data.title, data.artist, data.playing);
+                    } else if (data.type === "obs_update") {
+                        updateObsVisual(data);
+                    } else if (data.type === "power_update") {
+                        updatePowerVisual(data);
+                    } else if (data.type === "screen_frame") {
+                        screenPreviewImg.src = data.image;
+                        screenPreviewImg.style.display = 'block';
+                        screenPlaceholder.style.display = 'none';
+                    } else if (data.type === "chat_status") {
+                        if (data.connected) {
+                            kickChatDot.className = 'dot connected';
+                            kickChatStatus.textContent = `kick.com/${data.channel} (Canlı)`;
+                        } else {
+                            kickChatDot.className = 'dot';
+                            kickChatStatus.textContent = `kick.com/${data.channel} (Bağlanıyor...)`;
+                        }
+                    } else if (data.type === "chat_message") {
+                        appendChatMessage(data, false);
+                    } else if (data.type === "chat_history") {
+                        chatMessagesBox.innerHTML = '';
+                        if (!data.messages || data.messages.length === 0) {
+                            chatMessagesBox.innerHTML = '<div class="chat-empty" id="chatEmptyState">🟢 Sohbet temizlendi.<br>Yeni mesajlar burada akacak.</div>';
+                        } else {
+                            data.messages.forEach(m => appendChatMessage(m, true));
+                        }
+                    }
+                } catch (err) {
+                    console.error("WebSocket message error:", err);
+                }
+            };
+            
+            ws.onclose = () => {
+                statusDot.classList.remove('connected');
+                statusText.textContent = "Yok";
+                statusText.style.color = "#ef4444";
+                if (livePeekInterval) toggleLivePeek();
+                setTimeout(connect, 2000);
+            };
+        }
+
+        applyObsSceneNamesToUI();
+
+        const savedMode = localStorage.getItem('tugrul_deck_mode');
+        if (savedMode === 'yayin') {
+            setDeckMode('yayin');
+        }
+
+        connect();
+
+        if ('serviceWorker' in navigator) {
+            navigator.serviceWorker.register('/sw.js').catch(() => {});
+        }
+    </script>
+</body>
+</html>
