@@ -1,5 +1,9 @@
 {
   "appId": "com.tugrul.deck",
   "appName": "Tugrul Deck",
-  "webDir": "www"
+  "webDir": "www",
+  "server": {
+    "androidScheme": "http",
+    "cleartext": true
+  }
 }
