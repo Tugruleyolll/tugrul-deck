@@ -28,6 +28,55 @@
             --neon-purple: #22c55e;
         }
 
+        /* LIQUID GLASS THEME */
+        body.liquid-glass {
+            --bg-dark: #060d1f;
+            --bg-glow-1: rgba(56, 189, 248, 0.35);
+            --bg-glow-2: rgba(192, 132, 252, 0.32);
+            --card-bg: rgba(255, 255, 255, 0.09);
+            background-image:
+                radial-gradient(circle at 18% 12%, rgba(56, 189, 248, 0.38) 0%, transparent 45%),
+                radial-gradient(circle at 82% 25%, rgba(168, 85, 247, 0.32) 0%, transparent 48%),
+                radial-gradient(circle at 50% 90%, rgba(14, 165, 233, 0.28) 0%, transparent 50%);
+        }
+
+        body.liquid-glass header,
+        body.liquid-glass .tabs,
+        body.liquid-glass .slider-card,
+        body.liquid-glass .music-widget,
+        body.liquid-glass .screen-card,
+        body.liquid-glass .stats-card,
+        body.liquid-glass .chat-header-bar,
+        body.liquid-glass .chat-messages-box,
+        body.liquid-glass .btn,
+        body.liquid-glass .modal-box {
+            background: linear-gradient(145deg, rgba(255, 255, 255, 0.16), rgba(255, 255, 255, 0.05));
+            backdrop-filter: blur(22px) saturate(180%);
+            -webkit-backdrop-filter: blur(22px) saturate(180%);
+            border: 1px solid rgba(255, 255, 255, 0.28);
+            box-shadow:
+                0 8px 32px rgba(2, 6, 23, 0.45),
+                inset 0 1px 1px rgba(255, 255, 255, 0.45),
+                inset 0 -1px 2px rgba(255, 255, 255, 0.08);
+        }
+
+        body.liquid-glass .btn::before {
+            height: 2px;
+            opacity: 0.95;
+            box-shadow: 0 0 14px var(--btn-color, #38bdf8);
+        }
+
+        body.liquid-glass .btn:active {
+            background: linear-gradient(145deg, rgba(255, 255, 255, 0.26), rgba(255, 255, 255, 0.12));
+            transform: scale(0.93);
+        }
+
+        body.liquid-glass .tab-btn.active {
+            background: rgba(255, 255, 255, 0.22);
+            border: 1px solid rgba(255, 255, 255, 0.42);
+            box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.5);
+        }
+
         * {
             box-sizing: border-box;
             -webkit-tap-highlight-color: transparent;
@@ -986,22 +1035,37 @@
 </head>
 <body>
 
-    <!-- Token Pairing Overlay -->
+    <!-- Easy Pairing Onboarding Screen (Mobile APK & Browser) -->
     <div id="authOverlay" class="modal-overlay">
-        <div class="modal-box">
+        <div class="modal-box" style="gap:14px;">
             <div class="modal-header">
-                <div class="modal-title">🔐 Tuğrul Deck Eşleştirme</div>
+                <div class="modal-title">📱 Bilgisayara Bağlan</div>
             </div>
-            <div style="font-size:12px; color:#94a3b8; line-height:1.45;">
-                Güvenlik doğrulaması için PC klasöründeki <b>deck_token.txt</b> dosyasında bulunan erişim anahtarını girin:
+
+            <div style="font-size:12px; color:#94a3b8; line-height:1.5;">
+                PC'deki <b>Tuğrul Deck</b> uygulamasını açın ve ekrandaki <b>Eşleştirme Kodunu</b> (<code>TD-...</code>) aşağıya yapıştırın:
             </div>
-            <input type="password" id="tokenInput" class="auth-input" placeholder="Erişim anahtarını yapıştırın...">
-            <div class="auth-err" id="authErrText">Geçersiz erişim anahtarı! Tekrar deneyin.</div>
-            <button class="action-btn-full" onclick="submitToken()">Bağlan ve Kaydet</button>
+
+            <div class="settings-section" style="gap:8px;">
+                <span class="scene-field-label" style="color:#38bdf8;">⚡ Hızlı Kurulum (Tek Kod)</span>
+                <input type="text" id="pairCodeInput" class="auth-input" placeholder="TD-xxxxxxxxxxxx..." style="font-family:monospace; font-size:12px;">
+                <button class="action-btn-full" onclick="submitPairingCode()">🚀 Hemen Bağlan</button>
+            </div>
+
+            <details style="background:rgba(7,11,20,0.45); border:1px solid rgba(255,255,255,0.06); border-radius:10px; padding:9px 11px;">
+                <summary style="font-size:11.5px; font-weight:700; color:#94a3b8; cursor:pointer;">🔧 Manuel IP ve Token ile Bağlan</summary>
+                <div style="display:flex; flex-direction:column; gap:8px; margin-top:10px;">
+                    <input type="text" id="ipInput" class="auth-input" placeholder="PC IP Adresi (Örn: 192.168.1.35)">
+                    <input type="password" id="tokenInput" class="auth-input" placeholder="Erişim Anahtarı (Token)">
+                    <button class="secondary-btn-full" onclick="submitManualPairing()">Manuel Bağlan</button>
+                </div>
+            </details>
+
+            <div class="auth-err" id="authErrText">Bağlantı kurulamadı! PC uygulamasının açık olduğundan ve aynı Wi-Fi ağında olduğunuzdan emin olun.</div>
         </div>
     </div>
 
-    <!-- Settings Modal (Version Update + Haptic + OBS Scene Mapping) -->
+    <!-- Settings Modal (Version Update + Liquid Glass + Haptic + OBS Scene Mapping + Connection) -->
     <div id="settingsModal" class="modal-overlay" onclick="if(event.target===this) closeSettings()">
         <div class="modal-box">
             <div class="modal-header">
@@ -1013,7 +1077,7 @@
             <div class="settings-section" id="updateSectionBox">
                 <div class="settings-label">
                     <span>🚀 Uygulama Sürümü</span>
-                    <span class="ver-badge" id="versionBadgeText">v1.2.0</span>
+                    <span class="ver-badge" id="versionBadgeText">v2.0.0</span>
                 </div>
                 <div style="font-size:11.5px; color:#94a3b8; line-height:1.45;" id="updateDescText">
                     Uygulamanız güncel.
@@ -1024,7 +1088,16 @@
                 </div>
             </div>
 
-            <!-- 2. Haptic Feedback -->
+            <!-- 2. Appearance Theme (Liquid Glass) -->
+            <div class="settings-section">
+                <div class="settings-label">✨ Görünüm Stili</div>
+                <div class="toggle-row">
+                    <span>💧 Liquid Glass (Akışkan Cam)</span>
+                    <button class="switch-pill" id="glassToggleBtn" onclick="toggleLiquidGlass()">KAPALI</button>
+                </div>
+            </div>
+
+            <!-- 3. Haptic Feedback -->
             <div class="settings-section">
                 <div class="settings-label">📳 Dokunma Geri Bildirimi</div>
                 <div class="toggle-row">
@@ -1033,7 +1106,7 @@
                 </div>
             </div>
 
-            <!-- 3. OBS Scene Name Mapping -->
+            <!-- 4. OBS Scene Name Mapping -->
             <div class="settings-section">
                 <div class="settings-label">🎥 OBS Sahne Adı Eşleştirme</div>
                 <div style="font-size:11px; color:#94a3b8; line-height:1.4;">
@@ -1064,6 +1137,15 @@
                     <button class="secondary-btn-full" onclick="resetObsScenes()">Varsayılana Dön</button>
                     <button class="action-btn-full" onclick="saveObsScenes()">Kaydet</button>
                 </div>
+            </div>
+
+            <!-- 5. PC Connection Management -->
+            <div class="settings-section">
+                <div class="settings-label">
+                    <span>🔌 Bağlı Bilgisayar</span>
+                    <span class="ver-badge" id="connectedIpBadge">--</span>
+                </div>
+                <button class="secondary-btn-full" style="border-color:rgba(239,68,68,0.4); color:#fca5a5;" onclick="disconnectAndRepair()">🔄 Farklı PC'ye Bağlan / Sıfırla</button>
             </div>
         </div>
     </div>
@@ -1414,8 +1496,9 @@
     </div>
 
     <script>
-        const PC_IP = window.location.hostname; 
+        let savedIp = localStorage.getItem('tugrul_deck_ip') || (window.location.hostname && window.location.hostname !== 'localhost' ? window.location.hostname : '');
         let ws = null;
+        let connectTimeout = null;
         let isDraggingSlider = false;
         let isDraggingBright = false;
         let livePeekInterval = null;
@@ -1424,6 +1507,7 @@
         let unreadChatCount = 0;
 
         let hapticEnabled = localStorage.getItem('tugrul_deck_haptic') !== 'false';
+        let glassEnabled = localStorage.getItem('tugrul_deck_glass') === 'true';
 
         const DEFAULT_OBS_SCENES = {
             1: "Yayın Başlıyor",
@@ -1445,6 +1529,7 @@
         const authErrText = document.getElementById('authErrText');
         const settingsModal = document.getElementById('settingsModal');
         const hapticToggleBtn = document.getElementById('hapticToggleBtn');
+        const glassToggleBtn = document.getElementById('glassToggleBtn');
 
         const headerUpdateDot = document.getElementById('headerUpdateDot');
         const updateSectionBox = document.getElementById('updateSectionBox');
@@ -1509,9 +1594,35 @@
             }
         }
 
+        function applyGlassTheme() {
+            if (glassEnabled) {
+                document.body.classList.add('liquid-glass');
+                if (glassToggleBtn) {
+                    glassToggleBtn.textContent = 'AÇIK';
+                    glassToggleBtn.classList.add('on');
+                }
+            } else {
+                document.body.classList.remove('liquid-glass');
+                if (glassToggleBtn) {
+                    glassToggleBtn.textContent = 'KAPALI';
+                    glassToggleBtn.classList.remove('on');
+                }
+            }
+        }
+
+        function toggleLiquidGlass() {
+            glassEnabled = !glassEnabled;
+            localStorage.setItem('tugrul_deck_glass', glassEnabled);
+            triggerVibrate(25);
+            applyGlassTheme();
+        }
+
         function openSettings() {
             triggerVibrate(20);
             updateHapticButton();
+            applyGlassTheme();
+            const badge = document.getElementById('connectedIpBadge');
+            if (badge) badge.textContent = savedIp || 'Bağlı Değil';
             document.getElementById('sceneInput1').value = obsScenes[1];
             document.getElementById('sceneInput2').value = obsScenes[2];
             document.getElementById('sceneInput3').value = obsScenes[3];
@@ -1606,16 +1717,60 @@
             sendCmd('obs_scene', targetScene);
         }
 
-        function submitToken() {
-            const val = tokenInput.value.trim();
-            if (!val) return;
-            localStorage.setItem('tugrul_deck_token', val);
-            authErrText.style.display = 'none';
-            if (ws && ws.readyState === WebSocket.OPEN) {
-                ws.send(JSON.stringify({ action: 'auth', value: val }));
-            } else {
-                connect();
+        function decodePairingCode(rawCode) {
+            const clean = rawCode.trim();
+            if (!clean.startsWith('TD-')) return null;
+            try {
+                let b64 = clean.slice(3).replace(/-/g, '+').replace(/_/g, '/');
+                while (b64.length % 4) b64 += '=';
+                const decoded = atob(b64);
+                const parts = decoded.split('|');
+                if (parts.length === 2 && parts[0] && parts[1]) {
+                    return { ip: parts[0].trim(), token: parts[1].trim() };
+                }
+            } catch (e) {}
+            return null;
+        }
+
+        function submitPairingCode() {
+            const parsed = decodePairingCode(document.getElementById('pairCodeInput').value);
+            if (!parsed) {
+                authErrText.textContent = "Geçersiz eşleştirme kodu! PC uygulamasındaki 'TD-...' kodunu kopyalayın.";
+                authErrText.style.display = 'block';
+                return;
             }
+            savedIp = parsed.ip;
+            localStorage.setItem('tugrul_deck_ip', parsed.ip);
+            localStorage.setItem('tugrul_deck_token', parsed.token);
+            authErrText.style.display = 'none';
+            if (ws) ws.close();
+            connect();
+        }
+
+        function submitManualPairing() {
+            const ipVal = document.getElementById('ipInput').value.trim().replace(/^https?:\/\//, '').split(':')[0];
+            const tokVal = tokenInput.value.trim();
+            if (!ipVal || !tokVal) {
+                authErrText.textContent = "Lütfen hem IP adresini hem de Token bilgisini girin.";
+                authErrText.style.display = 'block';
+                return;
+            }
+            savedIp = ipVal;
+            localStorage.setItem('tugrul_deck_ip', ipVal);
+            localStorage.setItem('tugrul_deck_token', tokVal);
+            authErrText.style.display = 'none';
+            if (ws) ws.close();
+            connect();
+        }
+
+        function disconnectAndRepair() {
+            localStorage.removeItem('tugrul_deck_token');
+            if (ws) ws.close();
+            closeSettings();
+            const ipEl = document.getElementById('ipInput');
+            if (ipEl) ipEl.value = savedIp || '';
+            authErrText.style.display = 'none';
+            authOverlay.style.display = 'flex';
         }
 
         function setDeckMode(mode) {
@@ -1896,32 +2051,58 @@
         }
 
         function connect() {
-            const targetIp = PC_IP || "127.0.0.1";
-            ws = new WebSocket(`ws://${targetIp}:8765`);
+            const urlParams = new URLSearchParams(window.location.search);
+            const qrToken = urlParams.get('token');
+            if (qrToken) {
+                localStorage.setItem('tugrul_deck_token', qrToken);
+                if (window.location.hostname && window.location.hostname !== 'localhost') {
+                    savedIp = window.location.hostname;
+                    localStorage.setItem('tugrul_deck_ip', savedIp);
+                }
+                window.history.replaceState({}, document.title, "/");
+            }
+
+            const savedToken = localStorage.getItem('tugrul_deck_token');
+            const badge = document.getElementById('connectedIpBadge');
+            if (badge) badge.textContent = savedIp || 'Bağlı Değil';
+
+            if (!savedIp || !savedToken) {
+                const ipEl = document.getElementById('ipInput');
+                if (ipEl) ipEl.value = savedIp || '';
+                authOverlay.style.display = 'flex';
+                return;
+            }
+
+            ws = new WebSocket(`ws://${savedIp}:8765`);
+
+            clearTimeout(connectTimeout);
+            connectTimeout = setTimeout(() => {
+                if (ws && ws.readyState !== WebSocket.OPEN) {
+                    ws.close();
+                    authErrText.textContent = `PC'ye (${savedIp}) ulaşılamadı. PC uygulamasında 'Ağ İzni: Aktif' olduğundan emin olun.`;
+                    authErrText.style.display = 'block';
+                    authOverlay.style.display = 'flex';
+                }
+            }, 4000);
+
+            ws.onopen = () => {
+                clearTimeout(connectTimeout);
+            };
 
             ws.onmessage = (event) => {
                 try {
                     const data = JSON.parse(event.data);
                     if (data.type === "auth_required") {
-                        const urlParams = new URLSearchParams(window.location.search);
-                        const qrToken = urlParams.get('token');
-                        if (qrToken) {
-                            localStorage.setItem('tugrul_deck_token', qrToken);
-                            window.history.replaceState({}, document.title, "/");
-                        }
-                        const savedToken = qrToken || localStorage.getItem('tugrul_deck_token');
-                        if (savedToken) {
-                            ws.send(JSON.stringify({ action: 'auth', value: savedToken }));
-                        } else {
-                            authOverlay.style.display = 'flex';
-                        }
+                        ws.send(JSON.stringify({ action: 'auth', value: savedToken }));
                     } else if (data.type === "auth_ok") {
                         authOverlay.style.display = 'none';
+                        authErrText.style.display = 'none';
                         statusDot.classList.add('connected');
                         statusText.textContent = "Bağlı";
                         statusText.style.color = "#22c55e";
                     } else if (data.type === "auth_failed") {
                         localStorage.removeItem('tugrul_deck_token');
+                        authErrText.textContent = "Eşleştirme kodu geçersiz veya yenilenmiş! Yeni kodu girin.";
                         authErrText.style.display = 'block';
                         authOverlay.style.display = 'flex';
                     } else if (data.type === "version_info") {
@@ -1978,11 +2159,14 @@
                 statusText.textContent = "Yok";
                 statusText.style.color = "#ef4444";
                 if (livePeekInterval) toggleLivePeek();
-                setTimeout(connect, 2000);
+                if (localStorage.getItem('tugrul_deck_token')) {
+                    setTimeout(connect, 2500);
+                }
             };
         }
 
         applyObsSceneNamesToUI();
+        applyGlassTheme();
 
         const savedMode = localStorage.getItem('tugrul_deck_mode');
         if (savedMode === 'yayin') {

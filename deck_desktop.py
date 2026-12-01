@@ -1,8 +1,11 @@
 import asyncio
+import base64
+import ctypes
 import json
 import os
 import secrets
 import socket
+import subprocess
 import threading
 import customtkinter as ctk
 import deck_server
@@ -19,28 +22,33 @@ TRANSLATIONS = {
         ),
         "tab_dashboard": "🎛️ Kontrol Paneli",
         "tab_settings": "⚙️ Ayarlar",
-        "status_starting": "● Sunucu Başlatılıyor...",
+        "status_starting": "● Başlatılıyor...",
         "status_online": "● Çevrimiçi ({ip})",
-        "qr_title": "📱 Telefondan Hızlı Bağlan",
+        "qr_title": "📱 Telefonu Eşleştir",
         "qr_desc": (
-            "Telefon kamerasıyla QR kodu okutun\nveya aşağıdaki adresi"
-            " tarayıcıya girin:"
+            "Telefon uygulamasını açıp QR kodu okutun\nveya aşağıdaki"
+            " Eşleştirme Kodunu girin:"
         ),
-        "copy_token": "🔑 Token Kopyala",
-        "regen_token": "🔄 Yenile",
+        "copy_pair": "📋 Eşleştirme Kodunu Kopyala",
+        "regen_token": "🔄 Yeni Kod",
+        "fw_ok": "🛡️ Ağ İzni: Aktif",
+        "fw_fix": "⚠️ Ağ İznini Aç (Tıkla)",
         "stream_cfg_title": "🎥 Yayın & Entegrasyon Ayarları",
         "kick_label": "🟢 Kick Kanal Kullanıcı Adı",
         "kick_placeholder": "Örn: tugruleyolll",
         "obs_label": "🎥 OBS WebSocket Şifresi (Varsa)",
         "obs_placeholder": "OBS şifresiz ise boş bırakın",
         "save_btn": "💾 Ayarları Kaydet ve Uygula",
-        "clients_count": "📲 Bağlı Cihaz Sayısı: {count}",
+        "clients_count": "📲 Bağlı Telefon: {count}",
         "obs_connected": "🎥 OBS Studio: Bağlı ve Hazır",
         "obs_waiting": "🎥 OBS Studio: Kapalı (Bekleniyor)",
-        "ready_msg": "Hazır. Telefonunuzdan QR kodu okutabilirsiniz.",
-        "token_copied": "✅ Erişim anahtarı (Token) panoya kopyalandı!",
-        "token_regen": "🔄 Yeni token oluşturuldu ve QR kod güncellendi!",
-        "settings_saved": "✅ Ayarlar kaydedildi ve sunucuya uygulandı!",
+        "ready_msg": "Hazır. Telefon uygulamasından QR okutarak bağlanın.",
+        "pair_copied": "✅ Eşleştirme kodu kopyalandı! Telefona yapıştırın.",
+        "token_regen": "🔄 Yeni eşleştirme kodu ve QR oluşturuldu!",
+        "settings_saved": "✅ Ayarlar kaydedildi ve uygulandı!",
+        "fw_applied": (
+            "🛡️ Windows Güvenlik Duvarı izni istendi. Onayladıysanız hazırdır."
+        ),
         "lang_section_title": "🌐 Dil Seçimi / Language",
         "lang_desc": "Masaüstü kontrol merkezi arayüz dilini seçin:",
         "lang_saved": "✅ Dil Türkçe olarak güncellendi!",
@@ -49,10 +57,11 @@ TRANSLATIONS = {
         "check_update_btn": "🔄 Güncellemeleri Kontrol Et",
         "update_checking": "GitHub kontrol ediliyor...",
         "update_latest": "✅ En güncel sürümü kullanıyorsunuz.",
-        "update_found": "🚀 Yeni sürüm mevcut: v{ver} (GitHub'dan güncelleyin)",
-        "net_section_title": "🔌 Ağ ve Sunucu Bilgileri",
+        "update_found": "🚀 Yeni sürüm mevcut: v{ver}",
+        "net_section_title": "🔌 Ağ ve Bağlantı Detayları",
         "net_info": (
-            "Yerel IP: {ip}   |   HTTP Port: 8000   |   WebSocket Port: 8765"
+            "Yerel IP: {ip}   |   HTTP: 8000   |   WebSocket: 8765   |   "
+            "Token: {tok}"
         ),
     },
     "en": {
@@ -61,28 +70,34 @@ TRANSLATIONS = {
         ),
         "tab_dashboard": "🎛️ Dashboard",
         "tab_settings": "⚙️ Settings",
-        "status_starting": "● Starting Server...",
+        "status_starting": "● Starting...",
         "status_online": "● Online ({ip})",
-        "qr_title": "📱 Quick Mobile Pair",
+        "qr_title": "📱 Pair Your Phone",
         "qr_desc": (
-            "Scan the QR code with your phone camera\nor open the address below"
-            " in your browser:"
+            "Open the mobile app and scan the QR code\nor paste the Pairing Code"
+            " below:"
         ),
-        "copy_token": "🔑 Copy Token",
-        "regen_token": "🔄 Regenerate",
+        "copy_pair": "📋 Copy Pairing Code",
+        "regen_token": "🔄 New Code",
+        "fw_ok": "🛡️ Network Access: Ready",
+        "fw_fix": "⚠️ Allow Firewall (Click)",
         "stream_cfg_title": "🎥 Stream & Integration Settings",
         "kick_label": "🟢 Kick Channel Username",
         "kick_placeholder": "e.g. tugruleyolll",
         "obs_label": "🎥 OBS WebSocket Password (Optional)",
         "obs_placeholder": "Leave blank if OBS has no password",
         "save_btn": "💾 Save & Apply Settings",
-        "clients_count": "📲 Connected Devices: {count}",
+        "clients_count": "📲 Connected Phones: {count}",
         "obs_connected": "🎥 OBS Studio: Connected & Ready",
         "obs_waiting": "🎥 OBS Studio: Offline (Waiting)",
-        "ready_msg": "Ready. Scan the QR code from your phone to connect.",
-        "token_copied": "✅ Access token copied to clipboard!",
-        "token_regen": "🔄 New token generated and QR code updated!",
-        "settings_saved": "✅ Settings saved and applied to server!",
+        "ready_msg": "Ready. Scan the QR code from the mobile app to connect.",
+        "pair_copied": "✅ Pairing code copied! Paste it into the mobile app.",
+        "token_regen": "🔄 New pairing code and QR generated!",
+        "settings_saved": "✅ Settings saved and applied!",
+        "fw_applied": (
+            "🛡️ Firewall permission requested. Approve the prompt to allow"
+            " phone access."
+        ),
         "lang_section_title": "🌐 Language / Dil Seçimi",
         "lang_desc": "Select desktop control center interface language:",
         "lang_saved": "✅ Language updated to English!",
@@ -92,9 +107,10 @@ TRANSLATIONS = {
         "update_checking": "Checking GitHub releases...",
         "update_latest": "✅ You are running the latest version.",
         "update_found": "🚀 New version available: v{ver}",
-        "net_section_title": "🔌 Network & Server Info",
+        "net_section_title": "🔌 Network & Connection Details",
         "net_info": (
-            "Local IP: {ip}   |   HTTP Port: 8000   |   WebSocket Port: 8765"
+            "Local IP: {ip}   |   HTTP: 8000   |   WebSocket: 8765   |   "
+            "Token: {tok}"
         ),
     },
 }
@@ -107,6 +123,36 @@ def get_lan_ip():
       return s.getsockname()[0]
   except Exception:
     return "127.0.0.1"
+
+
+def check_firewall_rule():
+  try:
+    res = subprocess.run(
+        [
+            "netsh",
+            "advfirewall",
+            "firewall",
+            "show",
+            "rule",
+            "name=Tugrul Deck Ports",
+        ],
+        capture_output=True,
+        text=True,
+        creationflags=subprocess.CREATE_NO_WINDOW,
+    )
+    return res.returncode == 0
+  except Exception:
+    return False
+
+
+def request_firewall_rule():
+  # Son kullanıcıya terminal açtırmadan tek tıkla Windows UAC izniyle portları açar
+  cmd = (
+      'netsh advfirewall firewall delete rule name="Tugrul Deck Ports" & '
+      'netsh advfirewall firewall add rule name="Tugrul Deck Ports" '
+      "dir=in action=allow protocol=TCP localport=8000,8765"
+  )
+  ctypes.windll.shell32.ShellExecuteW(None, "runas", "cmd.exe", f"/c {cmd}", None, 0)
 
 
 def load_config():
@@ -146,7 +192,7 @@ class TugrulDeckDesktopApp(ctk.CTk):
     self.active_tab = "dashboard"
 
     self.title(self.t("window_title"))
-    self.geometry("760x520")
+    self.geometry("780x535")
     self.resizable(False, False)
 
     ctk.set_appearance_mode("dark")
@@ -161,8 +207,13 @@ class TugrulDeckDesktopApp(ctk.CTk):
     text = TRANSLATIONS.get(self.lang, TRANSLATIONS["tr"]).get(key, key)
     return text.format(**kwargs) if kwargs else text
 
+  def get_pairing_code(self):
+    # IP ve Token'ı tek kompakt kodda birleştirir: TD-base64(ip|token)
+    raw = f"{self.lan_ip}|{deck_server.ACCESS_TOKEN}".encode("utf-8")
+    encoded = base64.urlsafe_b64encode(raw).decode("utf-8").rstrip("=")
+    return f"TD-{encoded}"
+
   def _build_ui(self):
-    # Üst Başlık & Sekme Geçiş Barı
     header = ctk.CTkFrame(
         self,
         fg_color="#0f172a",
@@ -180,7 +231,6 @@ class TugrulDeckDesktopApp(ctk.CTk):
     )
     title_lbl.pack(side="left", padx=16, pady=12)
 
-    # Sekme Butonları (Kontrol Paneli / Ayarlar)
     nav_frame = ctk.CTkFrame(header, fg_color="#070b14", corner_radius=10)
     nav_frame.pack(side="left", padx=8, pady=8)
 
@@ -219,7 +269,6 @@ class TugrulDeckDesktopApp(ctk.CTk):
     )
     self.status_badge.pack(side="right", padx=16, pady=12)
 
-    # Ana İçerik Alanı
     self.content_container = ctk.CTkFrame(self, fg_color="transparent")
     self.content_container.pack(fill="both", expand=True, padx=16, pady=(0, 14))
 
@@ -232,14 +281,14 @@ class TugrulDeckDesktopApp(ctk.CTk):
         self.content_container, fg_color="transparent"
     )
 
-    # SOL SÜTUN: QR Kod & Telefon Bağlantısı
+    # SOL SÜTUN: Tek Adımlı Telefon Eşleştirme
     left_card = ctk.CTkFrame(
         self.dash_frame,
         fg_color="#0f172a",
         corner_radius=16,
         border_width=1,
         border_color="#1e293b",
-        width=310,
+        width=325,
     )
     left_card.pack(side="left", fill="y", padx=(0, 10))
     left_card.pack_propagate(False)
@@ -250,7 +299,7 @@ class TugrulDeckDesktopApp(ctk.CTk):
         font=ctk.CTkFont(size=15, weight="bold"),
         text_color="#f8fafc",
     )
-    self.qr_title_lbl.pack(pady=(16, 4))
+    self.qr_title_lbl.pack(pady=(14, 4))
 
     self.qr_desc_lbl = ctk.CTkLabel(
         left_card,
@@ -258,52 +307,63 @@ class TugrulDeckDesktopApp(ctk.CTk):
         font=ctk.CTkFont(size=12),
         text_color="#94a3b8",
     )
-    self.qr_desc_lbl.pack(pady=(0, 10))
+    self.qr_desc_lbl.pack(pady=(0, 8))
 
     self.qr_label = ctk.CTkLabel(left_card, text="")
-    self.qr_label.pack(pady=4)
-    self._generate_qr()
+    self.qr_label.pack(pady=2)
 
-    url_text = f"http://{self.lan_ip}:8000"
-    self.url_entry = ctk.CTkEntry(
+    # Tek Satır Eşleştirme Kodu Kutusu
+    self.pair_entry = ctk.CTkEntry(
         left_card,
-        width=250,
+        width=285,
         justify="center",
         font=ctk.CTkFont(size=12, weight="bold"),
         fg_color="#070b14",
-        border_color="#334155",
+        border_color="#38bdf8",
+        text_color="#38bdf8",
     )
-    self.url_entry.insert(0, url_text)
-    self.url_entry.configure(state="readonly")
-    self.url_entry.pack(pady=(10, 6))
+    self.pair_entry.pack(pady=(10, 6))
+    self._refresh_pairing_widgets()
 
-    token_frame = ctk.CTkFrame(left_card, fg_color="transparent")
-    token_frame.pack(pady=4)
-
-    self.copy_token_btn = ctk.CTkButton(
-        token_frame,
-        text=self.t("copy_token"),
-        width=125,
-        height=30,
-        fg_color="#1e293b",
-        hover_color="#334155",
+    self.copy_pair_btn = ctk.CTkButton(
+        left_card,
+        text=self.t("copy_pair"),
+        width=285,
+        height=32,
+        fg_color="#0284c7",
+        hover_color="#0369a1",
         font=ctk.CTkFont(size=12, weight="bold"),
-        command=self.copy_token,
+        command=self.copy_pairing_code,
     )
-    self.copy_token_btn.pack(side="left", padx=4)
+    self.copy_pair_btn.pack(pady=(2, 6))
+
+    bottom_pair_row = ctk.CTkFrame(left_card, fg_color="transparent")
+    bottom_pair_row.pack(pady=2)
 
     self.regen_token_btn = ctk.CTkButton(
-        token_frame,
+        bottom_pair_row,
         text=self.t("regen_token"),
-        width=95,
-        height=30,
-        fg_color="#3f1d2e",
-        hover_color="#5c2640",
-        text_color="#fda4af",
-        font=ctk.CTkFont(size=12, weight="bold"),
+        width=110,
+        height=28,
+        fg_color="#1e293b",
+        hover_color="#334155",
+        font=ctk.CTkFont(size=11, weight="bold"),
         command=self.regenerate_token,
     )
     self.regen_token_btn.pack(side="left", padx=4)
+
+    self.fw_btn = ctk.CTkButton(
+        bottom_pair_row,
+        text=self.t("fw_fix"),
+        width=165,
+        height=28,
+        fg_color="#3f1d2e",
+        hover_color="#5c2640",
+        text_color="#fda4af",
+        font=ctk.CTkFont(size=11, weight="bold"),
+        command=self.fix_firewall_ui,
+    )
+    self.fw_btn.pack(side="left", padx=4)
 
     # SAĞ SÜTUN: Yayın Entegrasyonları & Canlı Durum
     right_card = ctk.CTkFrame(
@@ -395,6 +455,8 @@ class TugrulDeckDesktopApp(ctk.CTk):
         text=self.t("ready_msg"),
         font=ctk.CTkFont(size=12),
         text_color="#22c55e",
+        wraplength=360,
+        justify="left",
     )
     self.feedback_lbl.pack(anchor="w", padx=14, pady=(6, 10))
 
@@ -403,7 +465,6 @@ class TugrulDeckDesktopApp(ctk.CTk):
         self.content_container, fg_color="transparent"
     )
 
-    # 1. Dil Seçimi Kartı
     lang_card = ctk.CTkFrame(
         self.settings_frame,
         fg_color="#0f172a",
@@ -462,7 +523,6 @@ class TugrulDeckDesktopApp(ctk.CTk):
     )
     self.lang_status_lbl.pack(side="left", padx=14)
 
-    # 2. Sürüm ve Güncelleme Kartı
     upd_card = ctk.CTkFrame(
         self.settings_frame,
         fg_color="#0f172a",
@@ -511,7 +571,6 @@ class TugrulDeckDesktopApp(ctk.CTk):
     )
     self.upd_result_lbl.pack(side="left", padx=14)
 
-    # 3. Ağ Bilgileri Kartı
     net_card = ctk.CTkFrame(
         self.settings_frame,
         fg_color="#0f172a",
@@ -531,13 +590,44 @@ class TugrulDeckDesktopApp(ctk.CTk):
 
     self.net_info_lbl = ctk.CTkLabel(
         net_card,
-        text=self.t("net_info", ip=self.lan_ip),
+        text=self.t(
+            "net_info", ip=self.lan_ip, tok=deck_server.ACCESS_TOKEN
+        ),
         font=ctk.CTkFont(size=12),
         text_color="#94a3b8",
     )
     self.net_info_lbl.pack(anchor="w", padx=18, pady=(0, 14))
 
     self._update_lang_buttons_visual()
+
+  def _refresh_pairing_widgets(self):
+    pair_code = self.get_pairing_code()
+    self.pair_entry.configure(state="normal")
+    self.pair_entry.delete(0, "end")
+    self.pair_entry.insert(0, pair_code)
+    self.pair_entry.configure(state="readonly")
+
+    # QR kod içine doğrudan Eşleştirme Kodunu gömer
+    qr = qrcode.QRCode(
+        version=1,
+        error_correction=qrcode.constants.ERROR_CORRECT_M,
+        box_size=6,
+        border=2,
+    )
+    qr.add_data(pair_code)
+    qr.make(fit=True)
+    img = qr.make_image(fill_color="#38bdf8", back_color="#070b14").convert(
+        "RGB"
+    )
+    ctk_img = ctk.CTkImage(light_image=img, dark_image=img, size=(175, 175))
+    self.qr_label.configure(image=ctk_img)
+    self.qr_label.image = ctk_img
+
+  def fix_firewall_ui(self):
+    request_firewall_rule()
+    self.feedback_lbl.configure(
+        text=self.t("fw_applied"), text_color="#f59e0b"
+    )
 
   def switch_tab(self, tab_name):
     self.active_tab = tab_name
@@ -576,7 +666,7 @@ class TugrulDeckDesktopApp(ctk.CTk):
     self.tab_settings_btn.configure(text=self.t("tab_settings"))
     self.qr_title_lbl.configure(text=self.t("qr_title"))
     self.qr_desc_lbl.configure(text=self.t("qr_desc"))
-    self.copy_token_btn.configure(text=self.t("copy_token"))
+    self.copy_pair_btn.configure(text=self.t("copy_pair"))
     self.regen_token_btn.configure(text=self.t("regen_token"))
     self.stream_cfg_lbl.configure(text=self.t("stream_cfg_title"))
     self.kick_lbl.configure(text=self.t("kick_label"))
@@ -591,7 +681,11 @@ class TugrulDeckDesktopApp(ctk.CTk):
     self.cur_ver_lbl.configure(text=self.t("current_ver"))
     self.check_upd_btn.configure(text=self.t("check_update_btn"))
     self.net_title_lbl.configure(text=self.t("net_section_title"))
-    self.net_info_lbl.configure(text=self.t("net_info", ip=self.lan_ip))
+    self.net_info_lbl.configure(
+        text=self.t(
+            "net_info", ip=self.lan_ip, tok=deck_server.ACCESS_TOKEN
+        )
+    )
 
   def check_updates_from_ui(self):
     self.upd_result_lbl.configure(
@@ -612,28 +706,11 @@ class TugrulDeckDesktopApp(ctk.CTk):
 
     threading.Thread(target=worker, daemon=True).start()
 
-  def _generate_qr(self):
-    pair_url = f"http://{self.lan_ip}:8000/?token={deck_server.ACCESS_TOKEN}"
-    qr = qrcode.QRCode(
-        version=1,
-        error_correction=qrcode.constants.ERROR_CORRECT_M,
-        box_size=6,
-        border=2,
-    )
-    qr.add_data(pair_url)
-    qr.make(fit=True)
-    img = qr.make_image(fill_color="#38bdf8", back_color="#070b14").convert(
-        "RGB"
-    )
-    ctk_img = ctk.CTkImage(light_image=img, dark_image=img, size=(185, 185))
-    self.qr_label.configure(image=ctk_img)
-    self.qr_label.image = ctk_img
-
-  def copy_token(self):
+  def copy_pairing_code(self):
     self.clipboard_clear()
-    self.clipboard_append(deck_server.ACCESS_TOKEN)
+    self.clipboard_append(self.get_pairing_code())
     self.feedback_lbl.configure(
-        text=self.t("token_copied"), text_color="#22c55e"
+        text=self.t("pair_copied"), text_color="#22c55e"
     )
 
   def regenerate_token(self):
@@ -641,7 +718,7 @@ class TugrulDeckDesktopApp(ctk.CTk):
     with open(deck_server.TOKEN_FILE, "w", encoding="utf-8") as f:
       f.write(new_tok)
     deck_server.ACCESS_TOKEN = new_tok
-    self._generate_qr()
+    self._refresh_pairing_widgets()
     self.feedback_lbl.configure(
         text=self.t("token_regen"), text_color="#f59e0b"
     )
@@ -689,6 +766,21 @@ class TugrulDeckDesktopApp(ctk.CTk):
           text=self.t("status_online", ip=self.lan_ip), text_color="#22c55e"
       )
 
+    if check_firewall_rule():
+      self.fw_btn.configure(
+          text=self.t("fw_ok"),
+          fg_color="#14532d",
+          hover_color="#166534",
+          text_color="#86efac",
+      )
+    else:
+      self.fw_btn.configure(
+          text=self.t("fw_fix"),
+          fg_color="#3f1d2e",
+          hover_color="#5c2640",
+          text_color="#fda4af",
+      )
+
     if deck_server.is_obs_port_open():
       self.obs_status_lbl.configure(
           text=self.t("obs_connected"), text_color="#22c55e"
@@ -698,7 +790,7 @@ class TugrulDeckDesktopApp(ctk.CTk):
           text=self.t("obs_waiting"), text_color="#94a3b8"
       )
 
-    self.after(2000, self.refresh_status_loop)
+    self.after(2500, self.refresh_status_loop)
 
 
 if __name__ == "__main__":
