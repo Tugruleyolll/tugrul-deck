@@ -1,0 +1,49 @@
+name: Build Android APK
+
+on:
+  push:
+    branches: [ main, v2-dev ]
+  workflow_dispatch:
+
+jobs:
+  build-apk:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Depoyu İndir
+        uses: actions/checkout@v4
+
+      - name: Node.js Kur
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Java 17 Kur
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+
+      - name: Güncel Web Dosyalarını Kopyala
+        run: |
+          mkdir -p mobile-apk/www
+          cp index.html mobile-apk/www/index.html
+          cp manifest.json mobile-apk/www/manifest.json
+
+      - name: Bağımlılıkları Yükle ve Senkronize Et
+        working-directory: mobile-apk
+        run: |
+          npm install
+          npx cap sync android
+
+      - name: APK Derle (Debug)
+        working-directory: mobile-apk/android
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleDebug
+
+      - name: Hazır APK Dosyasını Yükle
+        uses: actions/upload-artifact@v4
+        with:
+          name: Tugrul-Deck-Android-APK
+          path: mobile-apk/android/app/build/outputs/apk/debug/app-debug.apk

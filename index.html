@@ -1903,7 +1903,13 @@
                 try {
                     const data = JSON.parse(event.data);
                     if (data.type === "auth_required") {
-                        const savedToken = localStorage.getItem('tugrul_deck_token');
+                        const urlParams = new URLSearchParams(window.location.search);
+                        const qrToken = urlParams.get('token');
+                        if (qrToken) {
+                            localStorage.setItem('tugrul_deck_token', qrToken);
+                            window.history.replaceState({}, document.title, "/");
+                        }
+                        const savedToken = qrToken || localStorage.getItem('tugrul_deck_token');
                         if (savedToken) {
                             ws.send(JSON.stringify({ action: 'auth', value: savedToken }));
                         } else {

@@ -4,3 +4,8 @@ deck.log
 deck_token.txt
 venv/
 .env
+node_modules/
+mobile-apk/node_modules/
+mobile-apk/android/.gradle/
+mobile-apk/android/build/
+mobile-apk/android/app/build/
