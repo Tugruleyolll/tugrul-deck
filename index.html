@@ -8,9 +8,9 @@
     <style>
         :root {
             --bg-dark: #070b14;
-            --bg-glow-1: rgba(56, 189, 248, 0.15);
-            --bg-glow-2: rgba(168, 85, 247, 0.15);
-            --card-bg: rgba(17, 25, 40, 0.78);
+            --bg-glow-1: rgba(56, 189, 248, 0.16);
+            --bg-glow-2: rgba(168, 85, 247, 0.16);
+            --card-bg: rgba(17, 25, 40, 0.80);
             --hydro-blue: #38bdf8;
             --neon-purple: #a855f7;
             --kick-green: #53fc18;
@@ -21,8 +21,8 @@
 
         body.stream-theme {
             --bg-dark: #04070d;
-            --bg-glow-1: rgba(83, 252, 24, 0.14);
-            --bg-glow-2: rgba(255, 0, 51, 0.10);
+            --bg-glow-1: rgba(83, 252, 24, 0.15);
+            --bg-glow-2: rgba(255, 0, 51, 0.12);
             --card-bg: rgba(12, 20, 32, 0.88);
             --hydro-blue: #53fc18;
             --neon-purple: #22c55e;
@@ -31,8 +31,8 @@
         /* LIQUID GLASS THEME */
         body.liquid-glass {
             --bg-dark: #060d1f;
-            --bg-glow-1: rgba(56, 189, 248, 0.35);
-            --bg-glow-2: rgba(192, 132, 252, 0.32);
+            --bg-glow-1: rgba(56, 189, 248, 0.36);
+            --bg-glow-2: rgba(192, 132, 252, 0.34);
             --card-bg: rgba(255, 255, 255, 0.09);
             background-image:
                 radial-gradient(circle at 18% 12%, rgba(56, 189, 248, 0.38) 0%, transparent 45%),
@@ -41,7 +41,7 @@
         }
 
         body.liquid-glass header,
-        body.liquid-glass .tabs,
+        body.liquid-glass .side-rail,
         body.liquid-glass .slider-card,
         body.liquid-glass .music-widget,
         body.liquid-glass .screen-card,
@@ -60,12 +60,6 @@
                 inset 0 -1px 2px rgba(255, 255, 255, 0.08);
         }
 
-        body.liquid-glass .btn::before {
-            height: 2px;
-            opacity: 0.95;
-            box-shadow: 0 0 14px var(--btn-color, #38bdf8);
-        }
-
         body.liquid-glass .btn:active {
             background: linear-gradient(145deg, rgba(255, 255, 255, 0.26), rgba(255, 255, 255, 0.12));
             transform: scale(0.93);
@@ -74,7 +68,6 @@
         body.liquid-glass .tab-btn.active {
             background: rgba(255, 255, 255, 0.22);
             border: 1px solid rgba(255, 255, 255, 0.42);
-            box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.5);
         }
 
         * {
@@ -86,20 +79,21 @@
         body {
             background-color: var(--bg-dark);
             background-image: 
-                radial-gradient(circle at 15% 15%, var(--bg-glow-1) 0%, transparent 42%),
-                radial-gradient(circle at 85% 85%, var(--bg-glow-2) 0%, transparent 42%);
+                radial-gradient(circle at 15% 15%, var(--bg-glow-1) 0%, transparent 45%),
+                radial-gradient(circle at 85% 85%, var(--bg-glow-2) 0%, transparent 45%);
             color: #f8fafc;
             font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
             margin: 0;
-            padding: 9px;
+            padding: 7px 10px;
             height: 100dvh;
+            width: 100vw;
             display: flex;
             flex-direction: column;
             overflow: hidden;
             transition: background 0.3s ease;
         }
 
-        /* Modals (Auth & Settings) */
+        /* Modals */
         .modal-overlay {
             position: fixed;
             inset: 0;
@@ -109,21 +103,21 @@
             display: none;
             align-items: center;
             justify-content: center;
-            padding: 16px;
+            padding: 12px;
         }
 
         .modal-box {
             width: 100%;
-            max-width: 390px;
-            max-height: 88dvh;
+            max-width: 480px;
+            max-height: 90dvh;
             overflow-y: auto;
             background: rgba(17, 25, 40, 0.96);
             border: 1px solid rgba(56, 189, 248, 0.35);
-            border-radius: 18px;
-            padding: 18px;
+            border-radius: 16px;
+            padding: 14px 16px;
             display: flex;
             flex-direction: column;
-            gap: 14px;
+            gap: 10px;
             box-shadow: 0 12px 40px rgba(0, 0, 0, 0.65);
         }
 
@@ -132,11 +126,11 @@
             justify-content: space-between;
             align-items: center;
             border-bottom: 1px solid rgba(255, 255, 255, 0.08);
-            padding-bottom: 10px;
+            padding-bottom: 8px;
         }
 
         .modal-title {
-            font-size: 15px;
+            font-size: 14px;
             font-weight: 800;
             color: var(--hydro-blue);
         }
@@ -145,9 +139,9 @@
             background: rgba(255, 255, 255, 0.08);
             border: none;
             color: #e2e8f0;
-            width: 28px;
-            height: 28px;
-            border-radius: 8px;
+            width: 26px;
+            height: 26px;
+            border-radius: 7px;
             font-weight: 800;
             cursor: pointer;
         }
@@ -155,11 +149,11 @@
         .settings-section {
             display: flex;
             flex-direction: column;
-            gap: 9px;
+            gap: 7px;
             background: rgba(7, 11, 20, 0.55);
             border: 1px solid rgba(255, 255, 255, 0.06);
-            border-radius: 12px;
-            padding: 12px;
+            border-radius: 11px;
+            padding: 10px;
         }
 
         .settings-section.update-highlight {
@@ -168,17 +162,16 @@
         }
 
         .settings-label {
-            font-size: 12px;
+            font-size: 11.5px;
             font-weight: 800;
             color: #cbd5e1;
-            letter-spacing: 0.3px;
             display: flex;
             justify-content: space-between;
             align-items: center;
         }
 
         .ver-badge {
-            font-size: 10.5px;
+            font-size: 10px;
             font-weight: 800;
             padding: 2px 7px;
             border-radius: 6px;
@@ -195,7 +188,7 @@
             display: flex;
             justify-content: space-between;
             align-items: center;
-            font-size: 12.5px;
+            font-size: 12px;
             font-weight: 600;
             color: #e2e8f0;
         }
@@ -204,9 +197,9 @@
             background: rgba(255, 255, 255, 0.1);
             border: 1px solid rgba(255, 255, 255, 0.15);
             color: #94a3b8;
-            padding: 5px 12px;
-            border-radius: 8px;
-            font-size: 11px;
+            padding: 4px 11px;
+            border-radius: 7px;
+            font-size: 10.5px;
             font-weight: 800;
             cursor: pointer;
         }
@@ -217,14 +210,20 @@
             color: #22c55e;
         }
 
+        .scene-grid-inputs {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 7px;
+        }
+
         .scene-field-group {
             display: flex;
             flex-direction: column;
-            gap: 4px;
+            gap: 3px;
         }
 
         .scene-field-label {
-            font-size: 11px;
+            font-size: 10.5px;
             font-weight: 700;
             color: #94a3b8;
         }
@@ -233,10 +232,10 @@
             width: 100%;
             background: #070b14;
             border: 1px solid rgba(255, 255, 255, 0.15);
-            border-radius: 10px;
-            padding: 9px 11px;
+            border-radius: 9px;
+            padding: 8px 10px;
             color: #ffffff;
-            font-size: 12.5px;
+            font-size: 12px;
             outline: none;
             user-select: text;
         }
@@ -248,11 +247,11 @@
         .action-btn-full {
             background: linear-gradient(135deg, var(--hydro-blue), var(--neon-purple));
             border: none;
-            border-radius: 10px;
-            padding: 9px;
+            border-radius: 9px;
+            padding: 8px;
             color: #ffffff;
             font-weight: 800;
-            font-size: 12.5px;
+            font-size: 12px;
             cursor: pointer;
             text-align: center;
         }
@@ -260,11 +259,11 @@
         .update-btn-full {
             background: linear-gradient(135deg, #22c55e, #16a34a);
             border: none;
-            border-radius: 10px;
-            padding: 9px;
+            border-radius: 9px;
+            padding: 8px;
             color: #ffffff;
             font-weight: 800;
-            font-size: 12.5px;
+            font-size: 12px;
             cursor: pointer;
             text-align: center;
         }
@@ -272,37 +271,37 @@
         .secondary-btn-full {
             background: rgba(255, 255, 255, 0.06);
             border: 1px solid rgba(255, 255, 255, 0.12);
-            border-radius: 10px;
-            padding: 8px;
+            border-radius: 9px;
+            padding: 7px;
             color: #cbd5e1;
             font-weight: 700;
-            font-size: 11.5px;
+            font-size: 11px;
             cursor: pointer;
             text-align: center;
         }
 
         .auth-err {
-            font-size: 11.5px;
+            font-size: 11px;
             color: #ef4444;
             display: none;
-            line-height: 1.4;
+            line-height: 1.35;
         }
 
+        /* Compact Landscape Header */
         header {
             display: flex;
             justify-content: space-between;
             align-items: center;
-            padding: 6px 9px;
+            padding: 4px 10px;
             background: var(--card-bg);
             backdrop-filter: blur(12px);
             border: 1px solid rgba(255, 255, 255, 0.08);
-            border-radius: 13px;
+            border-radius: 11px;
             margin-bottom: 6px;
-            gap: 5px;
+            flex-shrink: 0;
         }
 
         .brand {
-            display: inline-block;
             font-weight: 800;
             font-size: 12px;
             letter-spacing: 1px;
@@ -311,29 +310,26 @@
             background-clip: text;
             -webkit-text-fill-color: transparent;
             color: transparent;
-            white-space: nowrap;
         }
 
         .mode-switcher {
             display: flex;
             background: rgba(5, 9, 18, 0.75);
             border: 1px solid rgba(255, 255, 255, 0.1);
-            border-radius: 9px;
+            border-radius: 8px;
             padding: 2px;
-            gap: 2px;
+            gap: 3px;
         }
 
         .mode-btn {
             background: transparent;
             border: none;
             color: #94a3b8;
-            font-size: 10px;
+            font-size: 10.5px;
             font-weight: 800;
-            padding: 4px 7px;
-            border-radius: 7px;
+            padding: 3px 10px;
+            border-radius: 6px;
             cursor: pointer;
-            transition: all 0.2s ease;
-            white-space: nowrap;
         }
 
         .mode-btn.active-genel {
@@ -350,19 +346,17 @@
         .header-badges {
             display: flex;
             align-items: center;
-            gap: 5px;
+            gap: 7px;
         }
 
         .mini-stat-pill {
-            font-size: 9.5px;
+            font-size: 10px;
             font-weight: 700;
             color: #94a3b8;
             background: rgba(255, 255, 255, 0.05);
-            padding: 2px 5px;
+            padding: 2px 7px;
             border-radius: 6px;
             border: 1px solid rgba(255, 255, 255, 0.07);
-            font-variant-numeric: tabular-nums;
-            white-space: nowrap;
         }
 
         .gear-btn {
@@ -371,13 +365,9 @@
             border: 1px solid rgba(255, 255, 255, 0.12);
             color: #e2e8f0;
             border-radius: 7px;
-            padding: 2px 6px;
+            padding: 2px 7px;
             font-size: 12px;
             cursor: pointer;
-        }
-
-        .gear-btn:active {
-            transform: scale(0.9);
         }
 
         .update-dot {
@@ -389,17 +379,15 @@
             height: 8px;
             border-radius: 50%;
             background: #53fc18;
-            box-shadow: 0 0 8px #53fc18;
         }
 
         .status-badge {
             display: flex;
             align-items: center;
-            gap: 4px;
-            font-size: 10px;
+            gap: 5px;
+            font-size: 10.5px;
             font-weight: 700;
             color: #94a3b8;
-            white-space: nowrap;
         }
 
         .dot {
@@ -408,8 +396,6 @@
             border-radius: 50%;
             background-color: #ef4444;
             box-shadow: 0 0 8px #ef4444;
-            transition: all 0.3s ease;
-            flex-shrink: 0;
         }
 
         .dot.connected {
@@ -428,42 +414,65 @@
             50% { opacity: 0.45; transform: scale(1.25); }
         }
 
-        .tabs {
-            display: grid;
-            grid-template-columns: repeat(5, 1fr);
+        /* LANDSCAPE WORKSPACE SHELL */
+        .landscape-workspace {
+            flex: 1;
+            display: flex;
+            gap: 8px;
+            min-height: 0;
+            width: 100%;
+        }
+
+        /* Left Vertical Navigation Rail */
+        .side-rail {
+            width: 86px;
+            background: rgba(15, 23, 42, 0.65);
+            border: 1px solid rgba(255, 255, 255, 0.07);
+            border-radius: 13px;
+            padding: 5px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
             gap: 4px;
-            background: rgba(15, 23, 42, 0.6);
-            padding: 3px;
-            border-radius: 11px;
-            border: 1px solid rgba(255, 255, 255, 0.06);
-            margin-bottom: 7px;
+            flex-shrink: 0;
+        }
+
+        body.stream-theme .side-rail {
+            display: none;
         }
 
         .tab-btn {
             position: relative;
+            flex: 1;
             background: transparent;
-            border: none;
+            border: 1px solid transparent;
             color: #94a3b8;
             font-size: 10.5px;
             font-weight: 700;
-            padding: 6px 2px;
-            border-radius: 8px;
+            border-radius: 9px;
             cursor: pointer;
-            transition: all 0.2s ease;
-            white-space: nowrap;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 2px;
+        }
+
+        .tab-btn .t-ico {
+            font-size: 16px;
         }
 
         .tab-btn.active {
-            background: linear-gradient(135deg, rgba(56, 189, 248, 0.2), rgba(168, 85, 247, 0.2));
+            background: linear-gradient(135deg, rgba(56, 189, 248, 0.22), rgba(168, 85, 247, 0.22));
             color: #ffffff;
-            border: 1px solid rgba(56, 189, 248, 0.4);
+            border-color: rgba(56, 189, 248, 0.45);
         }
 
         .unread-badge {
             display: none;
             position: absolute;
-            top: 2px;
-            right: 2px;
+            top: 3px;
+            right: 4px;
             background: var(--kick-green);
             color: #05080f;
             font-size: 9px;
@@ -472,43 +481,83 @@
             border-radius: 6px;
         }
 
+        /* Main Deck Canvas */
+        .main-canvas {
+            flex: 1;
+            display: flex;
+            min-width: 0;
+            min-height: 0;
+            gap: 8px;
+        }
+
         .deck-page {
             flex: 1;
             display: none;
-            grid-template-columns: repeat(3, 1fr);
-            grid-template-rows: repeat(3, 1fr);
-            gap: 7px;
             min-height: 0;
+            min-width: 0;
         }
 
         .deck-page.active {
             display: grid;
         }
 
-        #tab-genel {
-            grid-template-rows: auto auto auto repeat(3, 1fr);
-        }
-
-        #tab-sistem {
-            grid-template-rows: auto auto auto 1fr 1fr;
-        }
-
-        #tab-chat {
-            display: none;
-            flex-direction: column;
+        /* TAB 1: LANDSCAPE 2-COLUMN SPLIT (Left Sliders+Media, Right 3x3 Buttons) */
+        #tab-genel.active {
+            grid-template-columns: 245px 1fr;
             gap: 8px;
         }
 
-        #tab-chat.active {
+        .left-controls-col {
             display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            gap: 6px;
+            min-height: 0;
         }
 
-        /* Stream Mode Overlay Panel */
-        #stream-obs-panel {
-            display: none;
+        .right-keys-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            grid-template-rows: repeat(3, 1fr);
+            gap: 7px;
+            min-height: 0;
+        }
+
+        /* TAB 2 & 4: 3x2 WIDE STREAM DECK GRID */
+        #tab-obs.active,
+        #tab-hesaplar.active {
+            grid-template-columns: repeat(3, 1fr);
+            grid-template-rows: repeat(2, 1fr);
+            gap: 8px;
+        }
+
+        /* TAB 3: CHAT */
+        #tab-chat.active {
+            display: flex;
             flex-direction: column;
             gap: 6px;
-            margin-bottom: 7px;
+        }
+
+        /* TAB 5: SYSTEM SPLIT (Left Screen Preview, Right Stats+Power Grid) */
+        #tab-sistem.active {
+            grid-template-columns: 1.15fr 1fr;
+            gap: 8px;
+        }
+
+        .sys-right-col {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            grid-template-rows: auto auto 1fr 1fr;
+            gap: 6px;
+            min-height: 0;
+        }
+
+        /* STREAM MODE SIDE-BY-SIDE OBS + CHAT */
+        #stream-obs-panel {
+            display: none;
+            width: 310px;
+            flex-direction: column;
+            gap: 6px;
             flex-shrink: 0;
         }
 
@@ -516,45 +565,39 @@
             display: flex;
         }
 
-        body.stream-theme #normalTabsBar {
-            display: none;
-        }
-
         .stream-obs-grid {
+            flex: 1;
             display: grid;
-            grid-template-columns: repeat(3, 1fr);
-            grid-template-rows: repeat(2, 58px);
+            grid-template-columns: repeat(2, 1fr);
+            grid-template-rows: repeat(3, 1fr);
             gap: 6px;
         }
 
         .stream-quick-strip {
-            display: grid;
-            grid-template-columns: 1fr 1fr auto;
-            gap: 6px;
+            display: flex;
+            justify-content: space-between;
             align-items: center;
             background: var(--card-bg);
             border: 1px solid rgba(83, 252, 24, 0.25);
-            border-radius: 11px;
-            padding: 5px 9px;
+            border-radius: 10px;
+            padding: 5px 8px;
         }
 
         .strip-item {
             display: flex;
             align-items: center;
-            gap: 6px;
-            font-size: 11px;
+            gap: 5px;
+            font-size: 10.5px;
             font-weight: 700;
             color: #e2e8f0;
         }
 
-        /* Sliders */
+        /* Sliders & Media */
         .slider-card {
-            grid-column: span 3;
             background: var(--card-bg);
-            backdrop-filter: blur(12px);
             border: 1px solid rgba(56, 189, 248, 0.25);
-            border-radius: 13px;
-            padding: 6px 12px;
+            border-radius: 12px;
+            padding: 7px 10px;
             display: flex;
             flex-direction: column;
             justify-content: center;
@@ -574,8 +617,8 @@
         .slider-title {
             display: flex;
             align-items: center;
-            gap: 7px;
-            font-size: 12px;
+            gap: 6px;
+            font-size: 11.5px;
             font-weight: 700;
             color: #e2e8f0;
         }
@@ -584,9 +627,9 @@
             background: rgba(56, 189, 248, 0.15);
             border: 1px solid rgba(56, 189, 248, 0.4);
             color: var(--hydro-blue);
-            border-radius: 7px;
-            padding: 1px 6px;
-            font-size: 12px;
+            border-radius: 6px;
+            padding: 1px 5px;
+            font-size: 11px;
             cursor: pointer;
         }
 
@@ -597,19 +640,13 @@
         }
 
         .slider-percent {
-            font-size: 14px;
+            font-size: 13px;
             font-weight: 800;
             color: var(--hydro-blue);
-            font-variant-numeric: tabular-nums;
         }
 
-        .slider-percent.muted {
-            color: #ef4444;
-        }
-
-        .slider-percent.amber {
-            color: var(--amber);
-        }
+        .slider-percent.muted { color: #ef4444; }
+        .slider-percent.amber { color: var(--amber); }
 
         input[type="range"] {
             -webkit-appearance: none;
@@ -624,8 +661,8 @@
         input[type="range"]::-webkit-slider-thumb {
             -webkit-appearance: none;
             appearance: none;
-            width: 15px;
-            height: 15px;
+            width: 14px;
+            height: 14px;
             border-radius: 50%;
             background: #ffffff;
             border: 3px solid var(--hydro-blue);
@@ -636,45 +673,42 @@
             border-color: var(--amber);
         }
 
-        /* Media Widget */
         .music-widget {
-            grid-column: span 3;
+            flex: 1;
             background: linear-gradient(135deg, rgba(17, 25, 40, 0.85), rgba(30, 27, 75, 0.75));
             border: 1px solid rgba(168, 85, 247, 0.35);
-            border-radius: 13px;
-            padding: 6px 12px;
+            border-radius: 12px;
+            padding: 8px 10px;
             display: flex;
-            align-items: center;
+            flex-direction: column;
             justify-content: space-between;
-            gap: 8px;
-            position: relative;
-            overflow: hidden;
+            gap: 6px;
+            min-height: 0;
         }
 
-        .music-left {
+        .music-top {
             display: flex;
             align-items: center;
             gap: 8px;
-            flex: 1;
             min-width: 0;
         }
 
         .eq-box {
-            width: 32px;
-            height: 32px;
-            border-radius: 8px;
+            width: 28px;
+            height: 28px;
+            border-radius: 7px;
             background: rgba(168, 85, 247, 0.15);
             border: 1px solid rgba(168, 85, 247, 0.4);
             display: flex;
             align-items: flex-end;
             justify-content: center;
             gap: 2px;
-            padding: 6px 5px;
+            padding: 5px 4px;
             flex-shrink: 0;
         }
 
         .eq-bar {
-            width: 3px;
+            width: 2.5px;
             height: 4px;
             background: linear-gradient(to top, var(--hydro-blue), var(--neon-purple));
             border-radius: 2px;
@@ -687,18 +721,17 @@
 
         @keyframes eqBounce {
             0% { height: 4px; }
-            100% { height: 14px; }
+            100% { height: 13px; }
         }
 
         .track-info {
             display: flex;
             flex-direction: column;
-            gap: 1px;
             min-width: 0;
         }
 
         .track-title {
-            font-size: 12px;
+            font-size: 11.5px;
             font-weight: 700;
             color: #ffffff;
             white-space: nowrap;
@@ -707,8 +740,7 @@
         }
 
         .track-artist {
-            font-size: 10px;
-            font-weight: 500;
+            font-size: 9.5px;
             color: #94a3b8;
             white-space: nowrap;
             overflow: hidden;
@@ -716,15 +748,13 @@
         }
 
         .music-controls {
-            display: flex;
-            align-items: center;
-            gap: 5px;
-            flex-shrink: 0;
+            display: grid;
+            grid-template-columns: 1fr 1.3fr 1fr;
+            gap: 6px;
         }
 
         .m-btn {
-            width: 29px;
-            height: 29px;
+            height: 30px;
             border-radius: 8px;
             background: rgba(255, 255, 255, 0.06);
             border: 1px solid rgba(255, 255, 255, 0.1);
@@ -735,25 +765,18 @@
             cursor: pointer;
         }
 
-        .m-btn:active {
-            transform: scale(0.88);
-        }
-
         .m-btn.play-main {
-            width: 33px;
-            height: 33px;
-            border-radius: 10px;
             background: linear-gradient(135deg, var(--hydro-blue), var(--neon-purple));
             border: none;
             color: #ffffff;
         }
 
-        /* Kick Chat Panel */
+        /* Kick Chat */
         .chat-header-bar {
             background: var(--card-bg);
             border: 1px solid rgba(83, 252, 24, 0.3);
-            border-radius: 13px;
-            padding: 7px 11px;
+            border-radius: 11px;
+            padding: 5px 10px;
             display: flex;
             justify-content: space-between;
             align-items: center;
@@ -763,8 +786,8 @@
         .chat-channel-info {
             display: flex;
             align-items: center;
-            gap: 7px;
-            font-size: 11.5px;
+            gap: 6px;
+            font-size: 11px;
             font-weight: 800;
             color: var(--kick-green);
         }
@@ -773,12 +796,12 @@
             flex: 1;
             background: rgba(10, 15, 26, 0.88);
             border: 1px solid rgba(255, 255, 255, 0.08);
-            border-radius: 14px;
-            padding: 9px 11px;
+            border-radius: 12px;
+            padding: 8px 10px;
             overflow-y: auto;
             display: flex;
             flex-direction: column;
-            gap: 7px;
+            gap: 6px;
             user-select: text;
             min-height: 0;
         }
@@ -787,59 +810,38 @@
             margin: auto;
             text-align: center;
             color: #64748b;
-            font-size: 12px;
-            line-height: 1.5;
+            font-size: 11.5px;
+            line-height: 1.45;
         }
 
         .chat-line {
             background: rgba(255, 255, 255, 0.03);
             border-left: 2.5px solid var(--user-color, #53fc18);
             border-radius: 6px;
-            padding: 6px 9px;
-            font-size: 13px;
-            line-height: 1.35;
+            padding: 5px 8px;
+            font-size: 12px;
+            line-height: 1.3;
             word-break: break-word;
         }
 
-        .chat-time {
-            font-size: 10px;
-            color: #64748b;
-            margin-right: 5px;
-        }
-
-        .chat-badge {
-            display: inline-block;
-            font-size: 9px;
-            font-weight: 800;
-            padding: 1px 4px;
-            border-radius: 4px;
-            margin-right: 4px;
-            vertical-align: middle;
-        }
-
+        .chat-time { font-size: 9.5px; color: #64748b; margin-right: 4px; }
+        .chat-badge { display: inline-block; font-size: 8.5px; font-weight: 800; padding: 1px 4px; border-radius: 4px; margin-right: 4px; }
         .badge-broadcaster { background: #ff0033; color: #fff; }
         .badge-moderator { background: #22c55e; color: #05080f; }
         .badge-subscriber { background: #a855f7; color: #fff; }
+        .chat-user { font-weight: 800; margin-right: 4px; }
+        .chat-text { color: #f1f5f9; }
 
-        .chat-user {
-            font-weight: 800;
-            margin-right: 5px;
-        }
-
-        .chat-text {
-            color: #f1f5f9;
-        }
-
-        /* Screen Preview & Hardware Monitor */
+        /* Screen Preview & Stats */
         .screen-card {
-            grid-column: span 3;
             background: var(--card-bg);
             border: 1px solid rgba(56, 189, 248, 0.3);
-            border-radius: 14px;
+            border-radius: 13px;
             padding: 8px;
             display: flex;
             flex-direction: column;
             gap: 6px;
+            min-height: 0;
         }
 
         .screen-header {
@@ -848,24 +850,16 @@
             align-items: center;
         }
 
-        .screen-title {
-            font-size: 11.5px;
-            font-weight: 700;
-            color: #e2e8f0;
-        }
-
-        .screen-actions {
-            display: flex;
-            gap: 6px;
-        }
+        .screen-title { font-size: 11.5px; font-weight: 700; color: #e2e8f0; }
+        .screen-actions { display: flex; gap: 5px; }
 
         .mini-pill {
             background: rgba(56, 189, 248, 0.15);
             border: 1px solid rgba(56, 189, 248, 0.4);
             color: var(--hydro-blue);
-            border-radius: 7px;
-            padding: 3px 9px;
-            font-size: 10.5px;
+            border-radius: 6px;
+            padding: 2px 8px;
+            font-size: 10px;
             font-weight: 700;
             cursor: pointer;
         }
@@ -877,15 +871,16 @@
         }
 
         .screen-box {
+            flex: 1;
             width: 100%;
-            aspect-ratio: 16 / 8.2;
             background: #03060c;
-            border-radius: 9px;
+            border-radius: 8px;
             border: 1px solid rgba(255, 255, 255, 0.08);
             overflow: hidden;
             display: flex;
             align-items: center;
             justify-content: center;
+            min-height: 0;
         }
 
         .screen-box img {
@@ -896,7 +891,7 @@
         }
 
         .screen-placeholder {
-            font-size: 11.5px;
+            font-size: 11px;
             color: #64748b;
             text-align: center;
             padding: 8px;
@@ -906,58 +901,29 @@
             grid-column: span 3;
             background: var(--card-bg);
             border: 1px solid rgba(168, 85, 247, 0.3);
-            border-radius: 13px;
-            padding: 8px 11px;
+            border-radius: 11px;
+            padding: 6px 10px;
             display: grid;
             grid-template-columns: 1fr 1fr;
-            gap: 10px;
+            gap: 8px;
         }
 
-        .stat-col {
-            display: flex;
-            flex-direction: column;
-            gap: 4px;
-        }
-
-        .stat-top {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            font-size: 11px;
-            font-weight: 700;
-            color: #cbd5e1;
-        }
-
-        .stat-val {
-            font-weight: 800;
-            font-variant-numeric: tabular-nums;
-        }
-
-        .stat-bar-bg {
-            width: 100%;
-            height: 6px;
-            background: rgba(255, 255, 255, 0.08);
-            border-radius: 6px;
-            overflow: hidden;
-        }
-
-        .stat-bar-fill {
-            height: 100%;
-            width: 0%;
-            border-radius: 6px;
-            transition: width 0.4s ease, background-color 0.4s ease;
-        }
+        .stat-col { display: flex; flex-direction: column; gap: 3px; }
+        .stat-top { display: flex; justify-content: space-between; font-size: 10.5px; font-weight: 700; color: #cbd5e1; }
+        .stat-val { font-weight: 800; }
+        .stat-bar-bg { width: 100%; height: 5px; background: rgba(255, 255, 255, 0.08); border-radius: 5px; overflow: hidden; }
+        .stat-bar-fill { height: 100%; width: 0%; border-radius: 5px; transition: width 0.4s ease; }
 
         .timer-banner {
             grid-column: span 3;
             background: rgba(245, 158, 11, 0.15);
             border: 1px solid rgba(245, 158, 11, 0.45);
-            border-radius: 11px;
-            padding: 6px 12px;
+            border-radius: 10px;
+            padding: 5px 10px;
             display: flex;
             justify-content: space-between;
             align-items: center;
-            font-size: 11.5px;
+            font-size: 11px;
             font-weight: 700;
             color: #fbbf24;
         }
@@ -968,13 +934,12 @@
             color: #94a3b8;
         }
 
-        /* Action Grid Buttons */
+        /* Deck Buttons */
         .btn {
             position: relative;
             background: var(--card-bg);
-            backdrop-filter: blur(10px);
             border: 1px solid rgba(255, 255, 255, 0.08);
-            border-radius: 14px;
+            border-radius: 13px;
             display: flex;
             flex-direction: column;
             align-items: center;
@@ -982,7 +947,7 @@
             gap: 3px;
             padding: 4px;
             cursor: pointer;
-            transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+            transition: all 0.18s ease;
             overflow: hidden;
             min-height: 0;
         }
@@ -991,40 +956,25 @@
             content: '';
             position: absolute;
             top: 0;
-            left: 20%;
-            right: 20%;
+            left: 22%;
+            right: 22%;
             height: 2px;
             background: var(--btn-color, var(--hydro-blue));
             box-shadow: 0 0 12px var(--btn-color, var(--hydro-blue));
-            border-radius: 0 0 4px 4px;
-            opacity: 0.85;
         }
 
-        .btn:active {
-            transform: scale(0.92);
-        }
-
+        .btn:active { transform: scale(0.92); }
         .btn.scene-active {
             background: linear-gradient(135deg, rgba(83, 252, 24, 0.22), rgba(56, 189, 248, 0.22));
             border: 1.5px solid var(--hydro-blue);
         }
-
         .btn.on-air {
             background: linear-gradient(135deg, rgba(255, 0, 51, 0.35), rgba(153, 27, 27, 0.45));
             border: 1.5px solid #ff0033;
         }
 
-        .icon {
-            font-size: 19px;
-        }
-
-        .label {
-            font-size: 10px;
-            font-weight: 600;
-            color: #e2e8f0;
-            text-align: center;
-            line-height: 1.15;
-        }
+        .icon { font-size: 19px; }
+        .label { font-size: 10px; font-weight: 600; color: #e2e8f0; text-align: center; line-height: 1.15; }
 
         .theme-hydro { --btn-color: #38bdf8; }
         .theme-purple { --btn-color: #a855f7; }
@@ -1036,37 +986,27 @@
 </head>
 <body>
 
-    <!-- Easy Pairing Onboarding Screen (Mobile APK & Browser) -->
+    <!-- Cloud Pairing Onboarding Screen -->
     <div id="authOverlay" class="modal-overlay">
-        <div class="modal-box" style="gap:14px;">
+        <div class="modal-box" style="max-width:440px;">
             <div class="modal-header">
-                <div class="modal-title">📱 Bilgisayara Bağlan</div>
+                <div class="modal-title">🌍 Bulut Eşleştirme (Tek Seferlik)</div>
             </div>
 
-            <div style="font-size:12px; color:#94a3b8; line-height:1.5;">
-                PC'deki <b>Tuğrul Deck</b> uygulamasını açın ve ekrandaki <b>Eşleştirme Kodunu</b> (<code>TD-...</code>) aşağıya yapıştırın:
+            <div style="font-size:11.5px; color:#94a3b8; line-height:1.45;">
+                PC'deki <b>Tuğrul Deck</b> uygulamasından kopyaladığınız <b>Eşleştirme Kodunu</b> (<code>TD-...</code>) yapıştırın. PC kapansa bile telefon yeni tüneli otomatik bulur:
             </div>
 
             <div class="settings-section" style="gap:8px;">
-                <span class="scene-field-label" style="color:#38bdf8;">⚡ Hızlı Kurulum (Tek Kod)</span>
                 <input type="text" id="pairCodeInput" class="auth-input" placeholder="TD-xxxxxxxxxxxx..." style="font-family:monospace; font-size:12px;">
-                <button class="action-btn-full" onclick="submitPairingCode()">🚀 Hemen Bağlan</button>
+                <button class="action-btn-full" onclick="submitPairingCode()">🚀 Bulut Üzerinden Bağlan</button>
             </div>
 
-            <details style="background:rgba(7,11,20,0.45); border:1px solid rgba(255,255,255,0.06); border-radius:10px; padding:9px 11px;">
-                <summary style="font-size:11.5px; font-weight:700; color:#94a3b8; cursor:pointer;">🔧 Manuel IP ve Token ile Bağlan</summary>
-                <div style="display:flex; flex-direction:column; gap:8px; margin-top:10px;">
-                    <input type="text" id="ipInput" class="auth-input" placeholder="PC IP Adresi (Örn: 192.168.1.35)">
-                    <input type="password" id="tokenInput" class="auth-input" placeholder="Erişim Anahtarı (Token)">
-                    <button class="secondary-btn-full" onclick="submitManualPairing()">Manuel Bağlan</button>
-                </div>
-            </details>
-
-            <div class="auth-err" id="authErrText">Bağlantı kurulamadı! PC uygulamasının açık olduğundan ve aynı Wi-Fi ağında olduğunuzdan emin olun.</div>
+            <div class="auth-err" id="authErrText"></div>
         </div>
     </div>
 
-    <!-- Settings Modal (Version Update + Liquid Glass + Haptic + OBS Scene Mapping + Connection) -->
+    <!-- Settings Modal -->
     <div id="settingsModal" class="modal-overlay" onclick="if(event.target===this) closeSettings()">
         <div class="modal-box">
             <div class="modal-header">
@@ -1074,77 +1014,60 @@
                 <button class="close-modal-btn" onclick="closeSettings()">✕</button>
             </div>
 
-            <!-- 1. Software Update Section -->
             <div class="settings-section" id="updateSectionBox">
                 <div class="settings-label">
                     <span>🚀 Uygulama Sürümü</span>
                     <span class="ver-badge" id="versionBadgeText">v2.0.0</span>
                 </div>
-                <div style="font-size:11.5px; color:#94a3b8; line-height:1.45;" id="updateDescText">
-                    Uygulamanız güncel.
-                </div>
+                <div style="font-size:11px; color:#94a3b8;" id="updateDescText">Uygulamanız güncel.</div>
                 <div style="display:grid; grid-template-columns:1fr 1fr; gap:7px;">
                     <button class="secondary-btn-full" onclick="sendCmd('check_update', null)">🔄 Kontrol Et</button>
                     <button class="update-btn-full" id="applyUpdateBtn" style="display:none;" onclick="triggerApplyUpdate()">⬇️ Şimdi Güncelle</button>
                 </div>
             </div>
 
-            <!-- 2. Appearance Theme (Liquid Glass) -->
             <div class="settings-section">
-                <div class="settings-label">✨ Görünüm Stili</div>
+                <div class="settings-label">✨ Görünüm & Geri Bildirim</div>
                 <div class="toggle-row">
                     <span>💧 Liquid Glass (Akışkan Cam)</span>
                     <button class="switch-pill" id="glassToggleBtn" onclick="toggleLiquidGlass()">KAPALI</button>
                 </div>
-            </div>
-
-            <!-- 3. Haptic Feedback -->
-            <div class="settings-section">
-                <div class="settings-label">📳 Dokunma Geri Bildirimi</div>
                 <div class="toggle-row">
-                    <span>Titreşim Geri Bildirimi (Haptic)</span>
+                    <span>📳 Dokunma Titreşimi (Haptic)</span>
                     <button class="switch-pill on" id="hapticToggleBtn" onclick="toggleHaptic()">AÇIK</button>
                 </div>
             </div>
 
-            <!-- 4. OBS Scene Name Mapping -->
             <div class="settings-section">
                 <div class="settings-label">🎥 OBS Sahne Adı Eşleştirme</div>
-                <div style="font-size:11px; color:#94a3b8; line-height:1.4;">
-                    OBS Studio içindeki sahne isimlerinizle birebir aynı olacak şekilde düzenleyin:
+                <div class="scene-grid-inputs">
+                    <div class="scene-field-group">
+                        <span class="scene-field-label">🚀 1. Sahne</span>
+                        <input type="text" id="sceneInput1" class="auth-input" placeholder="Yayın Başlıyor">
+                    </div>
+                    <div class="scene-field-group">
+                        <span class="scene-field-label">🎮 2. Sahne</span>
+                        <input type="text" id="sceneInput2" class="auth-input" placeholder="Sahne">
+                    </div>
+                    <div class="scene-field-group">
+                        <span class="scene-field-label">☕ 3. Sahne</span>
+                        <input type="text" id="sceneInput3" class="auth-input" placeholder="Mola">
+                    </div>
+                    <div class="scene-field-group">
+                        <span class="scene-field-label">💬 4. Sahne</span>
+                        <input type="text" id="sceneInput4" class="auth-input" placeholder="Sohbet">
+                    </div>
                 </div>
-
-                <div class="scene-field-group">
-                    <span class="scene-field-label">🚀 1. Sahne (Yayın Başlıyor)</span>
-                    <input type="text" id="sceneInput1" class="auth-input" placeholder="Yayın Başlıyor">
-                </div>
-
-                <div class="scene-field-group">
-                    <span class="scene-field-label">🎮 2. Sahne (Oyun Sahnesi)</span>
-                    <input type="text" id="sceneInput2" class="auth-input" placeholder="Sahne">
-                </div>
-
-                <div class="scene-field-group">
-                    <span class="scene-field-label">☕ 3. Sahne (Kısa Bir Mola)</span>
-                    <input type="text" id="sceneInput3" class="auth-input" placeholder="Mola">
-                </div>
-
-                <div class="scene-field-group">
-                    <span class="scene-field-label">💬 4. Sahne (Tam Ekran Sohbet)</span>
-                    <input type="text" id="sceneInput4" class="auth-input" placeholder="Sohbet">
-                </div>
-
                 <div style="display:grid; grid-template-columns:1fr 1fr; gap:7px; margin-top:4px;">
                     <button class="secondary-btn-full" onclick="resetObsScenes()">Varsayılana Dön</button>
                     <button class="action-btn-full" onclick="saveObsScenes()">Kaydet</button>
                 </div>
             </div>
 
-            <!-- 5. PC Connection Management -->
             <div class="settings-section">
                 <div class="settings-label">
-                    <span>🔌 Bağlı Bilgisayar</span>
-                    <span class="ver-badge" id="connectedIpBadge">--</span>
+                    <span>🌍 Bağlı Oda Kimliği</span>
+                    <span class="ver-badge" id="connectedRoomBadge">--</span>
                 </div>
                 <button class="secondary-btn-full" style="border-color:rgba(239,68,68,0.4); color:#fca5a5;" onclick="disconnectAndRepair()">🔄 Farklı PC'ye Bağlan / Sıfırla</button>
             </div>
@@ -1154,10 +1077,9 @@
     <header>
         <div class="brand">TUĞRUL DECK</div>
 
-        <!-- General / Stream Mode Switcher -->
         <div class="mode-switcher">
-            <button class="mode-btn active-genel" id="modeGenelBtn" onclick="setDeckMode('genel')">🎛️ Genel</button>
-            <button class="mode-btn" id="modeYayinBtn" onclick="setDeckMode('yayin')">🔴 Yayın</button>
+            <button class="mode-btn active-genel" id="modeGenelBtn" onclick="setDeckMode('genel')">🎛️ Genel Mod</button>
+            <button class="mode-btn" id="modeYayinBtn" onclick="setDeckMode('yayin')">🔴 Yayın Modu</button>
         </div>
 
         <div class="header-badges">
@@ -1173,333 +1095,323 @@
         </div>
     </header>
 
-    <!-- Navigation Tabs (General Mode) -->
-    <div class="tabs" id="normalTabsBar">
-        <button class="tab-btn active" id="btnTabGenel" onclick="switchTab('genel', this)">🎛️ Genel</button>
-        <button class="tab-btn" id="btnTabObs" onclick="switchTab('obs', this)">🎥 OBS</button>
-        <button class="tab-btn" id="btnTabChat" onclick="switchTab('chat', this)">
-            💬 Chat
-            <span class="unread-badge" id="chatUnreadBadge">0</span>
-        </button>
-        <button class="tab-btn" id="btnTabHesaplar" onclick="switchTab('hesaplar', this)">🌐 Hesaplar</button>
-        <button class="tab-btn" id="btnTabSistem" onclick="switchTab('sistem', this)">👁️ Ekran</button>
-    </div>
-
-    <!-- Stream Mode Top OBS Controls -->
-    <div id="stream-obs-panel">
-        <div class="stream-obs-grid">
-            <div class="btn theme-purple obs-scene-btn" data-scene-slot="1" data-scene="Yayın Başlıyor" onclick="triggerObsSceneSlot(1)">
-                <span class="icon">🚀</span>
-                <span class="label obs-scene-label">Yayın Başlıyor</span>
-            </div>
-
-            <div class="btn theme-kick obs-scene-btn" data-scene-slot="2" data-scene="Sahne" onclick="triggerObsSceneSlot(2)">
-                <span class="icon">🎮</span>
-                <span class="label obs-scene-label">Oyun Sahnesi</span>
-            </div>
-
-            <div class="btn theme-amber obs-scene-btn" data-scene-slot="3" data-scene="Mola" onclick="triggerObsSceneSlot(3)">
-                <span class="icon">☕</span>
-                <span class="label obs-scene-label">Kısa Bir Mola</span>
-            </div>
-
-            <div class="btn theme-hydro obs-scene-btn" data-scene-slot="4" data-scene="Sohbet" onclick="triggerObsSceneSlot(4)">
-                <span class="icon">💬</span>
-                <span class="label obs-scene-label">Tam Ekran Sohbet</span>
-            </div>
-
-            <div class="btn theme-yt obs-stream-btn" onclick="sendCmd('obs_toggle', 'stream')">
-                <span class="icon obs-stream-icon">📡</span>
-                <span class="label obs-stream-label">Yayın Başlat</span>
-            </div>
-
-            <div class="btn theme-yt obs-record-btn" onclick="sendCmd('obs_toggle', 'record')">
-                <span class="icon obs-record-icon">⏺️</span>
-                <span class="label obs-record-label">Kayıt Başlat</span>
-            </div>
+    <div class="landscape-workspace">
+        <!-- Left Navigation Rail -->
+        <div class="side-rail" id="normalTabsBar">
+            <button class="tab-btn active" id="btnTabGenel" onclick="switchTab('genel', this)">
+                <span class="t-ico">🎛️</span>
+                <span>Genel</span>
+            </button>
+            <button class="tab-btn" id="btnTabObs" onclick="switchTab('obs', this)">
+                <span class="t-ico">🎥</span>
+                <span>OBS</span>
+            </button>
+            <button class="tab-btn" id="btnTabChat" onclick="switchTab('chat', this)">
+                <span class="t-ico">💬</span>
+                <span>Chat</span>
+                <span class="unread-badge" id="chatUnreadBadge">0</span>
+            </button>
+            <button class="tab-btn" id="btnTabHesaplar" onclick="switchTab('hesaplar', this)">
+                <span class="t-ico">🌐</span>
+                <span>Hesaplar</span>
+            </button>
+            <button class="tab-btn" id="btnTabSistem" onclick="switchTab('sistem', this)">
+                <span class="t-ico">👁️</span>
+                <span>Ekran</span>
+            </button>
         </div>
 
-        <div class="stream-quick-strip">
-            <div class="strip-item" onclick="sendCmd('press', 'f14')" style="cursor:pointer;">
-                <span style="font-size:15px;">🎙️</span>
-                <span>Mic Sustur (F14)</span>
-            </div>
-            <div class="strip-item">
-                <button class="mute-toggle" id="streamMuteBtn" onclick="sendCmd('toggle_mute', null)">🔊</button>
-                <span id="streamVolText" style="color:var(--kick-green);">%--</span>
-            </div>
-            <div class="status-badge">
-                <span class="dot" id="streamObsDot"></span>
-                <span id="streamObsText">OBS</span>
-            </div>
-        </div>
-    </div>
-
-    <!-- TAB 1: GENERAL CONTROLS -->
-    <div id="tab-genel" class="deck-page active">
-        <div class="slider-card">
-            <div class="slider-header">
-                <div class="slider-title">
-                    <button class="mute-toggle" id="muteBtn" onclick="sendCmd('toggle_mute', null)">🔊</button>
-                    <span>Sistem Sesi</span>
+        <div class="main-canvas">
+            <!-- Stream Mode Left OBS Panel -->
+            <div id="stream-obs-panel">
+                <div class="stream-obs-grid">
+                    <div class="btn theme-purple obs-scene-btn" data-scene-slot="1" data-scene="Yayın Başlıyor" onclick="triggerObsSceneSlot(1)">
+                        <span class="icon">🚀</span>
+                        <span class="label obs-scene-label">Yayın Başlıyor</span>
+                    </div>
+                    <div class="btn theme-kick obs-scene-btn" data-scene-slot="2" data-scene="Sahne" onclick="triggerObsSceneSlot(2)">
+                        <span class="icon">🎮</span>
+                        <span class="label obs-scene-label">Oyun Sahnesi</span>
+                    </div>
+                    <div class="btn theme-amber obs-scene-btn" data-scene-slot="3" data-scene="Mola" onclick="triggerObsSceneSlot(3)">
+                        <span class="icon">☕</span>
+                        <span class="label obs-scene-label">Kısa Bir Mola</span>
+                    </div>
+                    <div class="btn theme-hydro obs-scene-btn" data-scene-slot="4" data-scene="Sohbet" onclick="triggerObsSceneSlot(4)">
+                        <span class="icon">💬</span>
+                        <span class="label obs-scene-label">Tam Ekran Sohbet</span>
+                    </div>
+                    <div class="btn theme-yt obs-stream-btn" onclick="sendCmd('obs_toggle', 'stream')">
+                        <span class="icon obs-stream-icon">📡</span>
+                        <span class="label obs-stream-label">Yayın Başlat</span>
+                    </div>
+                    <div class="btn theme-yt obs-record-btn" onclick="sendCmd('obs_toggle', 'record')">
+                        <span class="icon obs-record-icon">⏺️</span>
+                        <span class="label obs-record-label">Kayıt Başlat</span>
+                    </div>
                 </div>
-                <div class="slider-percent" id="volPercent">%--</div>
-            </div>
-            <input type="range" id="volSlider" min="0" max="100" value="50" oninput="onSliderInput(this.value)">
-        </div>
 
-        <div class="slider-card brightness-card" id="brightnessCard">
-            <div class="slider-header">
-                <div class="slider-title">
-                    <span style="font-size:13px;">☀️</span>
-                    <span>Ekran Parlaklığı</span>
-                </div>
-                <div class="slider-percent amber" id="brightPercent">%--</div>
-            </div>
-            <input type="range" class="amber-slider" id="brightSlider" min="0" max="100" value="80" oninput="onBrightnessInput(this.value)">
-        </div>
-
-        <div class="music-widget" id="musicWidget">
-            <div class="music-left">
-                <div class="eq-box">
-                    <div class="eq-bar"></div>
-                    <div class="eq-bar"></div>
-                    <div class="eq-bar"></div>
-                    <div class="eq-bar"></div>
-                </div>
-                <div class="track-info">
-                    <div class="track-title" id="trackTitle">Şu an bir şey çalmıyor</div>
-                    <div class="track-artist" id="trackArtist">Browser • Media Session</div>
+                <div class="stream-quick-strip">
+                    <div class="strip-item" onclick="sendCmd('press', 'f14')" style="cursor:pointer;">
+                        <span>🎙️ Mic (F14)</span>
+                    </div>
+                    <div class="strip-item">
+                        <button class="mute-toggle" id="streamMuteBtn" onclick="sendCmd('toggle_mute', null)">🔊</button>
+                        <span id="streamVolText" style="color:var(--kick-green);">%--</span>
+                    </div>
+                    <div class="status-badge">
+                        <span class="dot" id="streamObsDot"></span>
+                        <span id="streamObsText">OBS</span>
+                    </div>
                 </div>
             </div>
 
-            <div class="music-controls">
-                <button class="m-btn" onclick="sendCmd('press', 'prevtrack')" title="Previous Track">
-                    <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><path d="M6 6h2v12H6zm3.5 6l8.5 6V6z"/></svg>
-                </button>
+            <!-- TAB 1: GENERAL CONTROLS -->
+            <div id="tab-genel" class="deck-page active">
+                <div class="left-controls-col">
+                    <div class="slider-card">
+                        <div class="slider-header">
+                            <div class="slider-title">
+                                <button class="mute-toggle" id="muteBtn" onclick="sendCmd('toggle_mute', null)">🔊</button>
+                                <span>Sistem Sesi</span>
+                            </div>
+                            <div class="slider-percent" id="volPercent">%--</div>
+                        </div>
+                        <input type="range" id="volSlider" min="0" max="100" value="50" oninput="onSliderInput(this.value)">
+                    </div>
 
-                <button class="m-btn play-main" id="playPauseBtn" onclick="sendCmd('press', 'playpause')" title="Play / Pause">
-                    <svg id="playIcon" width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
-                </button>
+                    <div class="slider-card brightness-card" id="brightnessCard">
+                        <div class="slider-header">
+                            <div class="slider-title">
+                                <span>☀️ Ekran Parlaklığı</span>
+                            </div>
+                            <div class="slider-percent amber" id="brightPercent">%--</div>
+                        </div>
+                        <input type="range" class="amber-slider" id="brightSlider" min="0" max="100" value="80" oninput="onBrightnessInput(this.value)">
+                    </div>
 
-                <button class="m-btn" onclick="sendCmd('press', 'nexttrack')" title="Next Track">
-                    <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><path d="M6 18l8.5-6L6 6v12zM16 6v12h2V6h-2z"/></svg>
-                </button>
-            </div>
-        </div>
+                    <div class="music-widget" id="musicWidget">
+                        <div class="music-top">
+                            <div class="eq-box">
+                                <div class="eq-bar"></div>
+                                <div class="eq-bar"></div>
+                                <div class="eq-bar"></div>
+                                <div class="eq-bar"></div>
+                            </div>
+                            <div class="track-info">
+                                <div class="track-title" id="trackTitle">Şu an bir şey çalmıyor</div>
+                                <div class="track-artist" id="trackArtist">Browser • Media Session</div>
+                            </div>
+                        </div>
 
-        <div class="btn theme-discord" onclick="sendCmd('press', 'f14')">
-            <span class="icon">🎙️</span>
-            <span class="label">Mic Sustur</span>
-        </div>
+                        <div class="music-controls">
+                            <button class="m-btn" onclick="sendCmd('press', 'prevtrack')">
+                                <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M6 6h2v12H6zm3.5 6l8.5 6V6z"/></svg>
+                            </button>
+                            <button class="m-btn play-main" id="playPauseBtn" onclick="sendCmd('press', 'playpause')">
+                                <svg id="playIcon" width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
+                            </button>
+                            <button class="m-btn" onclick="sendCmd('press', 'nexttrack')">
+                                <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M6 18l8.5-6L6 6v12zM16 6v12h2V6h-2z"/></svg>
+                            </button>
+                        </div>
+                    </div>
+                </div>
 
-        <div class="btn theme-amber" onclick="sendCmd('app', 'snip')">
-            <span class="icon">📸</span>
-            <span class="label">Ekran Alıntısı</span>
-        </div>
-
-        <div class="btn theme-purple" onclick="sendCmd('hotkey', 'desktop')">
-            <span class="icon">🖥️</span>
-            <span class="label">Masaüstü</span>
-        </div>
-
-        <div class="btn theme-discord" onclick="sendCmd('app', 'discord')">
-            <span class="icon">💬</span>
-            <span class="label">Discord</span>
-        </div>
-
-        <div class="btn theme-hydro" onclick="sendCmd('app', 'vscode')">
-            <span class="icon">⚡</span>
-            <span class="label">VS Code</span>
-        </div>
-
-        <div class="btn theme-hydro" onclick="sendCmd('app', 'genshin')">
-            <span class="icon">✨</span>
-            <span class="label">Genshin Impact</span>
-        </div>
-
-        <div class="btn theme-amber" onclick="sendCmd('hotkey', 'taskmgr')">
-            <span class="icon">📊</span>
-            <span class="label">Görev Yön.</span>
-        </div>
-
-        <div class="btn theme-purple" onclick="sendCmd('hotkey', 'explorer')">
-            <span class="icon">📁</span>
-            <span class="label">Dosyalar</span>
-        </div>
-
-        <div class="btn theme-yt" onclick="sendCmd('hotkey', 'lock')">
-            <span class="icon">🔒</span>
-            <span class="label">PC Kilitle</span>
-        </div>
-    </div>
-
-    <!-- TAB 2: OBS STUDIO CONTROLS -->
-    <div id="tab-obs" class="deck-page">
-        <div class="btn theme-purple obs-scene-btn" data-scene-slot="1" data-scene="Yayın Başlıyor" onclick="triggerObsSceneSlot(1)">
-            <span class="icon">🚀</span>
-            <span class="label obs-scene-label">Yayın Başlıyor</span>
-        </div>
-
-        <div class="btn theme-hydro obs-scene-btn" data-scene-slot="2" data-scene="Sahne" onclick="triggerObsSceneSlot(2)">
-            <span class="icon">🎮</span>
-            <span class="label obs-scene-label">Oyun Sahnesi</span>
-        </div>
-
-        <div class="btn theme-amber obs-scene-btn" data-scene-slot="3" data-scene="Mola" onclick="triggerObsSceneSlot(3)">
-            <span class="icon">☕</span>
-            <span class="label obs-scene-label">Kısa Bir Mola</span>
-        </div>
-
-        <div class="btn theme-purple obs-scene-btn" data-scene-slot="4" data-scene="Sohbet" onclick="triggerObsSceneSlot(4)">
-            <span class="icon">💬</span>
-            <span class="label obs-scene-label">Tam Ekran Sohbet</span>
-        </div>
-
-        <div class="btn theme-yt obs-stream-btn" onclick="sendCmd('obs_toggle', 'stream')">
-            <span class="icon obs-stream-icon">📡</span>
-            <span class="label obs-stream-label">Yayın Başlat</span>
-        </div>
-
-        <div class="btn theme-yt obs-record-btn" onclick="sendCmd('obs_toggle', 'record')">
-            <span class="icon obs-record-icon">⏺️</span>
-            <span class="label obs-record-label">Kayıt Başlat</span>
-        </div>
-    </div>
-
-    <!-- TAB 3: LIVE KICK CHAT -->
-    <div id="tab-chat" class="deck-page">
-        <div class="chat-header-bar">
-            <div class="chat-channel-info">
-                <span class="dot" id="kickChatDot"></span>
-                <span id="kickChatStatus">kick.com</span>
-            </div>
-            <div style="display:flex; gap:6px;">
-                <button class="mini-pill" style="border-color:rgba(83,252,24,0.4); color:#53fc18;" onclick="sendCmd('app', 'kick_popout')">PC'de Aç</button>
-                <button class="mini-pill" style="border-color:rgba(239,68,68,0.4); color:#ef4444;" onclick="sendCmd('clear_chat', null)">Temizle</button>
-            </div>
-        </div>
-
-        <div class="chat-messages-box" id="chatMessagesBox">
-            <div class="chat-empty" id="chatEmptyState">
-                🟢 Kick sohbet odasına bağlanıldı.<br>
-                Kanalına gelen mesajlar anlık olarak burada akacak.
-            </div>
-        </div>
-    </div>
-
-    <!-- TAB 4: QUICK PLATFORM LINKS -->
-    <div id="tab-hesaplar" class="deck-page">
-        <div class="btn theme-kick" onclick="sendCmd('app', 'kick_channel')">
-            <span class="icon">🟢</span>
-            <span class="label">Kick Kanalım</span>
-        </div>
-
-        <div class="btn theme-kick" onclick="sendCmd('app', 'kick_dashboard')">
-            <span class="icon">📊</span>
-            <span class="label">Kick Panel</span>
-        </div>
-
-        <div class="btn theme-yt" onclick="sendCmd('app', 'yt_channel')">
-            <span class="icon">▶️</span>
-            <span class="label">YouTube Kanalım</span>
-        </div>
-
-        <div class="btn theme-yt" onclick="sendCmd('app', 'yt_studio')">
-            <span class="icon">🎬</span>
-            <span class="label">YT Studio</span>
-        </div>
-
-        <div class="btn theme-purple" onclick="sendCmd('app', 'github')">
-            <span class="icon">💻</span>
-            <span class="label">GitHub</span>
-        </div>
-
-        <div class="btn theme-hydro" onclick="sendCmd('app', 'yt_music')">
-            <span class="icon">🎵</span>
-            <span class="label">YT Music</span>
-        </div>
-    </div>
-
-    <!-- TAB 5: LIVE SCREEN PREVIEW, HARDWARE MONITOR & POWER TIMER -->
-    <div id="tab-sistem" class="deck-page">
-        <div class="screen-card">
-            <div class="screen-header">
-                <span class="screen-title">👁️ PC Ekran Önizleme</span>
-                <div class="screen-actions">
-                    <button class="mini-pill" onclick="sendCmd('get_screen', null)">🔄 Yenile</button>
-                    <button class="mini-pill" id="liveStreamBtn" onclick="toggleLivePeek()">▶️ Canlı İzle</button>
+                <div class="right-keys-grid">
+                    <div class="btn theme-discord" onclick="sendCmd('press', 'f14')">
+                        <span class="icon">🎙️</span>
+                        <span class="label">Mic Sustur</span>
+                    </div>
+                    <div class="btn theme-amber" onclick="sendCmd('app', 'snip')">
+                        <span class="icon">📸</span>
+                        <span class="label">Ekran Alıntısı</span>
+                    </div>
+                    <div class="btn theme-purple" onclick="sendCmd('hotkey', 'desktop')">
+                        <span class="icon">🖥️</span>
+                        <span class="label">Masaüstü</span>
+                    </div>
+                    <div class="btn theme-discord" onclick="sendCmd('app', 'discord')">
+                        <span class="icon">💬</span>
+                        <span class="label">Discord</span>
+                    </div>
+                    <div class="btn theme-hydro" onclick="sendCmd('app', 'vscode')">
+                        <span class="icon">⚡</span>
+                        <span class="label">VS Code</span>
+                    </div>
+                    <div class="btn theme-hydro" onclick="sendCmd('app', 'genshin')">
+                        <span class="icon">✨</span>
+                        <span class="label">Genshin Impact</span>
+                    </div>
+                    <div class="btn theme-amber" onclick="sendCmd('hotkey', 'taskmgr')">
+                        <span class="icon">📊</span>
+                        <span class="label">Görev Yön.</span>
+                    </div>
+                    <div class="btn theme-purple" onclick="sendCmd('hotkey', 'explorer')">
+                        <span class="icon">📁</span>
+                        <span class="label">Dosyalar</span>
+                    </div>
+                    <div class="btn theme-yt" onclick="sendCmd('hotkey', 'lock')">
+                        <span class="icon">🔒</span>
+                        <span class="label">PC Kilitle</span>
+                    </div>
                 </div>
             </div>
-            <div class="screen-box" onclick="sendCmd('get_screen', null)">
-                <img id="screenPreviewImg" alt="PC Screen Preview">
-                <div class="screen-placeholder" id="screenPlaceholder">
-                    Görüntü almak için "Yenile"ye veya<br>"Canlı İzle"ye dokun
+
+            <!-- TAB 2: OBS STUDIO CONTROLS -->
+            <div id="tab-obs" class="deck-page">
+                <div class="btn theme-purple obs-scene-btn" data-scene-slot="1" data-scene="Yayın Başlıyor" onclick="triggerObsSceneSlot(1)">
+                    <span class="icon">🚀</span>
+                    <span class="label obs-scene-label">Yayın Başlıyor</span>
+                </div>
+                <div class="btn theme-hydro obs-scene-btn" data-scene-slot="2" data-scene="Sahne" onclick="triggerObsSceneSlot(2)">
+                    <span class="icon">🎮</span>
+                    <span class="label obs-scene-label">Oyun Sahnesi</span>
+                </div>
+                <div class="btn theme-amber obs-scene-btn" data-scene-slot="3" data-scene="Mola" onclick="triggerObsSceneSlot(3)">
+                    <span class="icon">☕</span>
+                    <span class="label obs-scene-label">Kısa Bir Mola</span>
+                </div>
+                <div class="btn theme-purple obs-scene-btn" data-scene-slot="4" data-scene="Sohbet" onclick="triggerObsSceneSlot(4)">
+                    <span class="icon">💬</span>
+                    <span class="label obs-scene-label">Tam Ekran Sohbet</span>
+                </div>
+                <div class="btn theme-yt obs-stream-btn" onclick="sendCmd('obs_toggle', 'stream')">
+                    <span class="icon obs-stream-icon">📡</span>
+                    <span class="label obs-stream-label">Yayın Başlat</span>
+                </div>
+                <div class="btn theme-yt obs-record-btn" onclick="sendCmd('obs_toggle', 'record')">
+                    <span class="icon obs-record-icon">⏺️</span>
+                    <span class="label obs-record-label">Kayıt Başlat</span>
                 </div>
             </div>
-        </div>
 
-        <div class="stats-card">
-            <div class="stat-col">
-                <div class="stat-top">
-                    <span>⚡ CPU Yükü</span>
-                    <span class="stat-val" id="cpuValText" style="color:#38bdf8;">%0</span>
+            <!-- TAB 3: LIVE KICK CHAT -->
+            <div id="tab-chat" class="deck-page">
+                <div class="chat-header-bar">
+                    <div class="chat-channel-info">
+                        <span class="dot" id="kickChatDot"></span>
+                        <span id="kickChatStatus">kick.com</span>
+                    </div>
+                    <div style="display:flex; gap:6px;">
+                        <button class="mini-pill" style="border-color:rgba(83,252,24,0.4); color:#53fc18;" onclick="sendCmd('app', 'kick_popout')">PC'de Aç</button>
+                        <button class="mini-pill" style="border-color:rgba(239,68,68,0.4); color:#ef4444;" onclick="sendCmd('clear_chat', null)">Temizle</button>
+                    </div>
                 </div>
-                <div class="stat-bar-bg">
-                    <div class="stat-bar-fill" id="cpuBarFill" style="background:#38bdf8;"></div>
+
+                <div class="chat-messages-box" id="chatMessagesBox">
+                    <div class="chat-empty" id="chatEmptyState">
+                        🟢 Kick sohbet odasına bağlanıldı.<br>
+                        Kanalına gelen mesajlar anlık olarak burada akacak.
+                    </div>
                 </div>
             </div>
-            <div class="stat-col">
-                <div class="stat-top">
-                    <span>🧠 RAM</span>
-                    <span class="stat-val" id="ramValText" style="color:#a855f7;">0 / 0 GB</span>
+
+            <!-- TAB 4: QUICK PLATFORM LINKS -->
+            <div id="tab-hesaplar" class="deck-page">
+                <div class="btn theme-kick" onclick="sendCmd('app', 'kick_channel')">
+                    <span class="icon">🟢</span>
+                    <span class="label">Kick Kanalım</span>
                 </div>
-                <div class="stat-bar-bg">
-                    <div class="stat-bar-fill" id="ramBarFill" style="background:#a855f7;"></div>
+                <div class="btn theme-kick" onclick="sendCmd('app', 'kick_dashboard')">
+                    <span class="icon">📊</span>
+                    <span class="label">Kick Panel</span>
+                </div>
+                <div class="btn theme-yt" onclick="sendCmd('app', 'yt_channel')">
+                    <span class="icon">▶️</span>
+                    <span class="label">YouTube Kanalım</span>
+                </div>
+                <div class="btn theme-yt" onclick="sendCmd('app', 'yt_studio')">
+                    <span class="icon">🎬</span>
+                    <span class="label">YT Studio</span>
+                </div>
+                <div class="btn theme-purple" onclick="sendCmd('app', 'github')">
+                    <span class="icon">💻</span>
+                    <span class="label">GitHub</span>
+                </div>
+                <div class="btn theme-hydro" onclick="sendCmd('app', 'yt_music')">
+                    <span class="icon">🎵</span>
+                    <span class="label">YT Music</span>
                 </div>
             </div>
-        </div>
 
-        <div class="timer-banner inactive" id="timerBanner">
-            <span id="timerText">⏱️ Aktif kapatma sayacı yok</span>
-            <button class="mini-pill" id="cancelTimerBtn" style="display:none; border-color:#ef4444; color:#ef4444;" onclick="sendCmd('power', {cmd: 'cancel_shutdown'})">İptal Et</button>
-        </div>
+            <!-- TAB 5: SCREEN PREVIEW & POWER -->
+            <div id="tab-sistem" class="deck-page">
+                <div class="screen-card">
+                    <div class="screen-header">
+                        <span class="screen-title">👁️ PC Ekran Önizleme</span>
+                        <div class="screen-actions">
+                            <button class="mini-pill" onclick="sendCmd('get_screen', null)">🔄 Yenile</button>
+                            <button class="mini-pill" id="liveStreamBtn" onclick="toggleLivePeek()">▶️ Canlı İzle</button>
+                        </div>
+                    </div>
+                    <div class="screen-box" onclick="sendCmd('get_screen', null)">
+                        <img id="screenPreviewImg" alt="PC Screen Preview">
+                        <div class="screen-placeholder" id="screenPlaceholder">
+                            Görüntü almak için "Yenile"ye veya<br>"Canlı İzle"ye dokun
+                        </div>
+                    </div>
+                </div>
 
-        <div class="btn theme-amber" onclick="sendCmd('power', {cmd: 'schedule_shutdown', minutes: 30})">
-            <span class="icon">⏳</span>
-            <span class="label">30 Dk Sonra Kapat</span>
-        </div>
+                <div class="sys-right-col">
+                    <div class="stats-card">
+                        <div class="stat-col">
+                            <div class="stat-top">
+                                <span>⚡ CPU</span>
+                                <span class="stat-val" id="cpuValText" style="color:#38bdf8;">%0</span>
+                            </div>
+                            <div class="stat-bar-bg">
+                                <div class="stat-bar-fill" id="cpuBarFill" style="background:#38bdf8;"></div>
+                            </div>
+                        </div>
+                        <div class="stat-col">
+                            <div class="stat-top">
+                                <span>🧠 RAM</span>
+                                <span class="stat-val" id="ramValText" style="color:#a855f7;">0/0 GB</span>
+                            </div>
+                            <div class="stat-bar-bg">
+                                <div class="stat-bar-fill" id="ramBarFill" style="background:#a855f7;"></div>
+                            </div>
+                        </div>
+                    </div>
 
-        <div class="btn theme-amber" onclick="sendCmd('power', {cmd: 'schedule_shutdown', minutes: 60})">
-            <span class="icon">⏰</span>
-            <span class="label">1 Saat Sonra Kapat</span>
-        </div>
+                    <div class="timer-banner inactive" id="timerBanner">
+                        <span id="timerText">⏱️ Kapatma sayacı yok</span>
+                        <button class="mini-pill" id="cancelTimerBtn" style="display:none; border-color:#ef4444; color:#ef4444;" onclick="sendCmd('power', {cmd: 'cancel_shutdown'})">İptal</button>
+                    </div>
 
-        <div class="btn theme-purple" onclick="sendCmd('power', {cmd: 'schedule_shutdown', minutes: 120})">
-            <span class="icon">🌙</span>
-            <span class="label">2 Saat Sonra Kapat</span>
-        </div>
-
-        <div class="btn theme-hydro" onclick="sendCmd('power', {cmd: 'sleep_now'})">
-            <span class="icon">💤</span>
-            <span class="label">Hemen Uyut</span>
-        </div>
-
-        <div class="btn theme-yt" onclick="sendCmd('power', {cmd: 'cancel_shutdown'})">
-            <span class="icon">🛑</span>
-            <span class="label">Sayacı İptal Et</span>
-        </div>
-
-        <div class="btn theme-discord" onclick="sendCmd('hotkey', 'lock')">
-            <span class="icon">🔒</span>
-            <span class="label">Ekranı Kilitle</span>
+                    <div class="btn theme-amber" onclick="sendCmd('power', {cmd: 'schedule_shutdown', minutes: 30})">
+                        <span class="icon">⏳</span>
+                        <span class="label">30 Dk Kapat</span>
+                    </div>
+                    <div class="btn theme-amber" onclick="sendCmd('power', {cmd: 'schedule_shutdown', minutes: 60})">
+                        <span class="icon">⏰</span>
+                        <span class="label">1 Saat Kapat</span>
+                    </div>
+                    <div class="btn theme-purple" onclick="sendCmd('power', {cmd: 'schedule_shutdown', minutes: 120})">
+                        <span class="icon">🌙</span>
+                        <span class="label">2 Saat Kapat</span>
+                    </div>
+                    <div class="btn theme-hydro" onclick="sendCmd('power', {cmd: 'sleep_now'})">
+                        <span class="icon">💤</span>
+                        <span class="label">Uyut</span>
+                    </div>
+                    <div class="btn theme-yt" onclick="sendCmd('power', {cmd: 'cancel_shutdown'})">
+                        <span class="icon">🛑</span>
+                        <span class="label">İptal Et</span>
+                    </div>
+                    <div class="btn theme-discord" onclick="sendCmd('hotkey', 'lock')">
+                        <span class="icon">🔒</span>
+                        <span class="label">Kilitle</span>
+                    </div>
+                </div>
+            </div>
         </div>
     </div>
 
     <script>
-        let savedIp = localStorage.getItem('tugrul_deck_ip') || (window.location.hostname && window.location.hostname !== 'localhost' ? window.location.hostname : '');
+        let savedRoomId = localStorage.getItem('tugrul_deck_room') || '';
         let ws = null;
-        let connectTimeout = null;
         let isDraggingSlider = false;
         let isDraggingBright = false;
         let livePeekInterval = null;
@@ -1526,7 +1438,6 @@
         } catch (e) {}
 
         const authOverlay = document.getElementById('authOverlay');
-        const tokenInput = document.getElementById('tokenInput');
         const authErrText = document.getElementById('authErrText');
         const settingsModal = document.getElementById('settingsModal');
         const hapticToggleBtn = document.getElementById('hapticToggleBtn');
@@ -1622,8 +1533,8 @@
             triggerVibrate(20);
             updateHapticButton();
             applyGlassTheme();
-            const badge = document.getElementById('connectedIpBadge');
-            if (badge) badge.textContent = savedIp || 'Bağlı Değil';
+            const badge = document.getElementById('connectedRoomBadge');
+            if (badge) badge.textContent = savedRoomId ? savedRoomId.slice(0, 14) + '...' : 'Bağlı Değil';
             document.getElementById('sceneInput1').value = obsScenes[1];
             document.getElementById('sceneInput2').value = obsScenes[2];
             document.getElementById('sceneInput3').value = obsScenes[3];
@@ -1685,9 +1596,7 @@
                 const sceneName = obsScenes[slot] || DEFAULT_OBS_SCENES[slot];
                 btn.dataset.scene = sceneName;
                 const labelEl = btn.querySelector('.obs-scene-label');
-                if (labelEl) {
-                    labelEl.textContent = sceneName;
-                }
+                if (labelEl) labelEl.textContent = sceneName;
             });
         }
 
@@ -1726,46 +1635,26 @@
                 while (b64.length % 4) b64 += '=';
                 const decoded = atob(b64);
                 const parts = decoded.split('|');
-                if (parts.length === 2 && parts[0] && parts[1]) {
-                    return { ip: parts[0].trim(), token: parts[1].trim() };
+                if (parts.length === 2 && parts[0].startsWith('td-') && parts[1]) {
+                    return { roomId: parts[0].trim(), token: parts[1].trim() };
                 }
             } catch (e) {}
             return null;
         }
 
         function submitPairingCode() {
-            const raw = document.getElementById('pairCodeInput').value;
-            const parsed = decodePairingCode(raw);
+            const parsed = decodePairingCode(document.getElementById('pairCodeInput').value);
             if (!parsed) {
                 authErrText.style.color = '#ef4444';
-                authErrText.textContent = "❌ Geçersiz kod! PC'deki 'TD-...' ile başlayan kodu eksiksiz yapıştırın.";
+                authErrText.textContent = "❌ Geçersiz eşleştirme kodu! PC uygulamasındaki 'TD-...' kodunu kopyalayın.";
                 authErrText.style.display = 'block';
                 return;
             }
-            savedIp = parsed.ip;
-            localStorage.setItem('tugrul_deck_ip', parsed.ip);
+            savedRoomId = parsed.roomId;
+            localStorage.setItem('tugrul_deck_room', parsed.roomId);
             localStorage.setItem('tugrul_deck_token', parsed.token);
             authErrText.style.color = '#38bdf8';
-            authErrText.textContent = `⏳ ${parsed.ip}:8765 adresine bağlanılıyor...`;
-            authErrText.style.display = 'block';
-            if (ws) ws.close();
-            connect();
-        }
-
-        function submitManualPairing() {
-            const ipVal = document.getElementById('ipInput').value.trim().replace(/^https?:\/\//, '').split(':')[0];
-            const tokVal = tokenInput.value.trim();
-            if (!ipVal || !tokVal) {
-                authErrText.style.color = '#ef4444';
-                authErrText.textContent = "❌ Lütfen hem IP adresini hem de Token bilgisini girin.";
-                authErrText.style.display = 'block';
-                return;
-            }
-            savedIp = ipVal;
-            localStorage.setItem('tugrul_deck_ip', ipVal);
-            localStorage.setItem('tugrul_deck_token', tokVal);
-            authErrText.style.color = '#38bdf8';
-            authErrText.textContent = `⏳ ${ipVal}:8765 adresine bağlanılıyor...`;
+            authErrText.textContent = "⏳ Bulut tüneli bulunuyor, bağlanılıyor...";
             authErrText.style.display = 'block';
             if (ws) ws.close();
             connect();
@@ -1773,12 +1662,48 @@
 
         function disconnectAndRepair() {
             localStorage.removeItem('tugrul_deck_token');
+            localStorage.removeItem('tugrul_deck_room');
+            savedRoomId = '';
             if (ws) ws.close();
             closeSettings();
-            const ipEl = document.getElementById('ipInput');
-            if (ipEl) ipEl.value = savedIp || '';
             authErrText.style.display = 'none';
             authOverlay.style.display = 'flex';
+        }
+
+        async function verifyHmacSignature(urlStr, sigHex, tokenStr) {
+            if (!window.crypto || !window.crypto.subtle) return true;
+            const enc = new TextEncoder();
+            const key = await crypto.subtle.importKey(
+                'raw', enc.encode(tokenStr), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']
+            );
+            const sigBuf = await crypto.subtle.sign('HMAC', key, enc.encode(urlStr));
+            const computedHex = Array.from(new Uint8Array(sigBuf))
+                .map(b => b.toString(16).padStart(2, '0')).join('').slice(0, 16);
+            return computedHex === sigHex;
+        }
+
+        async function discoverTunnelUrl(roomId, tokenStr) {
+            const res = await fetch(`https://ntfy.sh/${encodeURIComponent(roomId)}/json?poll=1`, {
+                cache: 'no-store'
+            });
+            if (!res.ok) throw new Error("Oda bilgisi alınamadı");
+            const rawText = await res.text();
+            const lines = rawText.trim().split('\n').filter(Boolean);
+            for (let i = lines.length - 1; i >= 0; i--) {
+                try {
+                    const entry = JSON.parse(lines[i]);
+                    if (entry.event === 'message' && entry.message) {
+                        const payload = JSON.parse(entry.message);
+                        if (payload.url && payload.url.startsWith('https://')) {
+                            const valid = await verifyHmacSignature(payload.url, payload.sig, tokenStr);
+                            if (valid) {
+                                return payload.url.replace('https://', 'wss://');
+                            }
+                        }
+                    }
+                } catch (e) {}
+            }
+            return null;
         }
 
         function setDeckMode(mode) {
@@ -1805,9 +1730,7 @@
                     const activePage = document.getElementById('tab-' + currentTab);
                     if (activePage) activePage.classList.add('active');
                 }
-            } catch (e) {
-                console.error("Mode switch error:", e);
-            }
+            } catch (e) {}
         }
 
         function sanitizeHexColor(rawColor) {
@@ -1997,7 +1920,7 @@
                 cancelTimerBtn.style.display = 'inline-block';
             } else {
                 timerBanner.classList.add('inactive');
-                timerText.textContent = "⏱️ Aktif kapatma sayacı yok";
+                timerText.textContent = "⏱️ Kapatma sayacı yok";
                 cancelTimerBtn.style.display = 'none';
             }
         }
@@ -2010,7 +1933,7 @@
                 liveStreamBtn.classList.remove('streaming');
             } else {
                 sendCmd('get_screen', null);
-                livePeekInterval = setInterval(() => sendCmd('get_screen', null), 550);
+                livePeekInterval = setInterval(() => sendCmd('get_screen', null), 750);
                 liveStreamBtn.textContent = "⏹️ Durdur";
                 liveStreamBtn.classList.add('streaming');
             }
@@ -2058,53 +1981,39 @@
             }
         }
 
-        function connect() {
-            const urlParams = new URLSearchParams(window.location.search);
-            const qrToken = urlParams.get('token');
-            if (qrToken) {
-                localStorage.setItem('tugrul_deck_token', qrToken);
-                if (window.location.hostname && window.location.hostname !== 'localhost') {
-                    savedIp = window.location.hostname;
-                    localStorage.setItem('tugrul_deck_ip', savedIp);
-                }
-                window.history.replaceState({}, document.title, "/");
+        async function connect() {
+            const savedToken = localStorage.getItem('tugrul_deck_token');
+            if (!savedRoomId || !savedToken) {
+                authOverlay.style.display = 'flex';
+                return;
             }
 
-            const savedToken = localStorage.getItem('tugrul_deck_token');
-            const badge = document.getElementById('connectedIpBadge');
-            if (badge) badge.textContent = savedIp || 'Bağlı Değil';
+            statusText.textContent = "Aranıyor";
+            statusText.style.color = "#f59e0b";
 
-            if (!savedIp || !savedToken) {
-                const ipEl = document.getElementById('ipInput');
-                if (ipEl) ipEl.value = savedIp || '';
-                authOverlay.style.display = 'flex';
+            let wssUrl = null;
+            try {
+                wssUrl = await discoverTunnelUrl(savedRoomId, savedToken);
+            } catch (e) {}
+
+            if (!wssUrl) {
+                authErrText.style.color = '#ef4444';
+                authErrText.textContent = "❌ PC tüneli bulunamadı! PC'deki Tuğrul Deck uygulamasının açık olduğundan emin olun.";
+                authErrText.style.display = 'block';
+                statusText.textContent = "Kapalı";
+                statusText.style.color = "#ef4444";
+                setTimeout(connect, 4000);
                 return;
             }
 
             try {
-                ws = new WebSocket(`ws://${savedIp}:8765`);
+                ws = new WebSocket(wssUrl);
             } catch (e) {
                 authErrText.style.color = '#ef4444';
-                authErrText.textContent = `❌ Bağlantı engellendi: ${e.message}`;
+                authErrText.textContent = `❌ Bağlantı hatası: ${e.message}`;
                 authErrText.style.display = 'block';
-                authOverlay.style.display = 'flex';
                 return;
             }
-
-            clearTimeout(connectTimeout);
-            connectTimeout = setTimeout(() => {
-                if (ws && ws.readyState !== WebSocket.OPEN) {
-                    ws.close();
-                    authErrText.style.color = '#ef4444';
-                    authErrText.textContent = `❌ PC'ye (${savedIp}:8765) ulaşılamadı. PC uygulamasında 'Ağ İzni: Aktif' olduğundan ve aynı Wi-Fi ağında olduğunuzdan emin olun.`;
-                    authErrText.style.display = 'block';
-                    authOverlay.style.display = 'flex';
-                }
-            }, 4000);
-
-            ws.onopen = () => {
-                clearTimeout(connectTimeout);
-            };
 
             ws.onmessage = (event) => {
                 try {
@@ -2115,7 +2024,7 @@
                         authOverlay.style.display = 'none';
                         authErrText.style.display = 'none';
                         statusDot.classList.add('connected');
-                        statusText.textContent = "Bağlı";
+                        statusText.textContent = "Bulut Bağlı";
                         statusText.style.color = "#22c55e";
                     } else if (data.type === "auth_failed") {
                         localStorage.removeItem('tugrul_deck_token');
@@ -2167,18 +2076,16 @@
                             data.messages.forEach(m => appendChatMessage(m, true));
                         }
                     }
-                } catch (err) {
-                    console.error("WebSocket message error:", err);
-                }
+                } catch (err) {}
             };
             
             ws.onclose = () => {
                 statusDot.classList.remove('connected');
-                statusText.textContent = "Yok";
+                statusText.textContent = "Yeniden";
                 statusText.style.color = "#ef4444";
                 if (livePeekInterval) toggleLivePeek();
                 if (localStorage.getItem('tugrul_deck_token')) {
-                    setTimeout(connect, 2500);
+                    setTimeout(connect, 3000);
                 }
             };
         }
