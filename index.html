@@ -1683,10 +1683,10 @@
         }
 
         async function discoverTunnelUrl(roomId, tokenStr) {
-            const res = await fetch(`https://ntfy.sh/${encodeURIComponent(roomId)}/json?poll=1`, {
+            const res = await fetch(`https://ntfy.sh/${encodeURIComponent(roomId)}/json?poll=1&since=12h`, {
                 cache: 'no-store'
             });
-            if (!res.ok) throw new Error("Oda bilgisi alınamadı");
+            if (!res.ok) throw new Error(`HTTP ${res.status}`);
             const rawText = await res.text();
             const lines = rawText.trim().split('\n').filter(Boolean);
             for (let i = lines.length - 1; i >= 0; i--) {

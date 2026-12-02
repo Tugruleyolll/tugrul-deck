@@ -194,19 +194,24 @@ class TugrulDeckDesktopApp(ctk.CTk):
 
   def publish_tunnel_url(self, url_str):
     if not url_str:
-      return
+      return False
     try:
       payload = self.sign_tunnel_payload(url_str).encode("utf-8")
       req = urllib.request.Request(
           f"https://ntfy.sh/{self.deck_id}",
           data=payload,
           method="POST",
-          headers={"Title": "TugrulDeckTunnel", "Content-Type": "text/plain"},
+          headers={
+              "Title": "TugrulDeckTunnel",
+              "Content-Type": "text/plain",
+              "User-Agent": "TugrulDeck/2.0",
+          },
       )
-      with urllib.request.urlopen(req, timeout=8):
-        pass
+      with urllib.request.urlopen(req, timeout=10) as resp:
+        return 200 <= resp.status < 300
     except Exception as e:
-      print("Tunnel publish warning:", e)
+      print("Tunnel publish error:", e)
+      return False
 
   def start_cloudflared_tunnel(self):
     def worker():
@@ -223,6 +228,12 @@ class TugrulDeckDesktopApp(ctk.CTk):
           urllib.request.urlretrieve(dl_url, CLOUDFLARED_EXE)
           bin_path = CLOUDFLARED_EXE
         except Exception as e:
+          self.after(
+              0,
+              lambda: self.tunnel_badge.configure(
+                  text="❌ İndirme Hatası", text_color="#ef4444"
+              ),
+          )
           print("cloudflared download error:", e)
           return
 
@@ -232,6 +243,8 @@ class TugrulDeckDesktopApp(ctk.CTk):
                 bin_path,
                 "tunnel",
                 "--no-autoupdate",
+                "--protocol",
+                "http2",
                 "--url",
                 "http://127.0.0.1:8765",
             ],
@@ -246,9 +259,23 @@ class TugrulDeckDesktopApp(ctk.CTk):
           if match:
             found_url = match.group(0)
             self.tunnel_url = found_url
-            self.publish_tunnel_url(found_url)
-            self.after(0, self._on_tunnel_connected)
+            published = self.publish_tunnel_url(found_url)
+            if published:
+              self.after(0, self._on_tunnel_connected)
+            else:
+              self.after(
+                  0,
+                  lambda: self.tunnel_badge.configure(
+                      text="⚠️ Oda Yayını Başarısız", text_color="#ef4444"
+                  ),
+              )
       except Exception as e:
+        self.after(
+            0,
+            lambda: self.tunnel_badge.configure(
+                text="❌ Tünel Çalışma Hatası", text_color="#ef4444"
+            ),
+        )
         print("cloudflared run error:", e)
 
     threading.Thread(target=worker, daemon=True).start()
