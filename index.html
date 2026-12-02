@@ -1684,18 +1684,29 @@
 
         async function discoverTunnelUrl(roomId, tokenStr) {
             const workerUrl = "https://tugrul-deck-discovery.tugruleyiol.workers.dev";
-            const res = await fetch(`${workerUrl}/${encodeURIComponent(roomId)}?t=${Date.now()}`, {
-                cache: 'no-store'
-            });
-            if (!res.ok) throw new Error(`HTTP ${res.status}`);
-            const payload = await res.json();
-            if (payload.url && payload.url.startsWith('https://')) {
-                const valid = await verifyHmacSignature(payload.url, payload.sig, tokenStr);
-                if (valid) {
-                    return payload.url.replace('https://', 'wss://');
+            const controller = new AbortController();
+            const timeoutId = setTimeout(() => controller.abort(), 8000);
+            try {
+                const res = await fetch(`${workerUrl}/${encodeURIComponent(roomId)}?t=${Date.now()}`, {
+                    cache: 'no-store',
+                    signal: controller.signal
+                });
+                if (!res.ok) {
+                    const errBody = await res.text().catch(() => '');
+                    throw new Error(`Worker HTTP ${res.status}${errBody ? ': ' + errBody : ''}`);
                 }
+                const payload = await res.json();
+                if (!payload || !payload.url || !payload.url.startsWith('https://')) {
+                    throw new Error('Geçersiz tünel verisi alındı.');
+                }
+                const valid = await verifyHmacSignature(payload.url, payload.sig, tokenStr);
+                if (!valid) {
+                    throw new Error('İmza doğrulaması başarısız! Yeni eşleştirme kodunu girin.');
+                }
+                return payload.url.replace('https://', 'wss://');
+            } finally {
+                clearTimeout(timeoutId);
             }
-            return null;
         }
 
         function setDeckMode(mode) {
@@ -1986,7 +1997,18 @@
             let wssUrl = null;
             try {
                 wssUrl = await discoverTunnelUrl(savedRoomId, savedToken);
-            } catch (e) {}
+            } catch (e) {
+                const errMsg = e.name === 'AbortError'
+                    ? 'Worker bağlantısı zaman aşımına uğradı (8 sn).'
+                    : (e.message || 'Bilinmeyen ağ hatası');
+                authErrText.style.color = '#ef4444';
+                authErrText.textContent = `❌ Worker Hatası: ${errMsg}`;
+                authErrText.style.display = 'block';
+                statusText.textContent = "Hata";
+                statusText.style.color = "#ef4444";
+                setTimeout(connect, 4000);
+                return;
+            }
 
             if (!wssUrl) {
                 authErrText.style.color = '#ef4444';
@@ -1998,6 +2020,10 @@
                 return;
             }
 
+            authErrText.style.color = '#38bdf8';
+            authErrText.textContent = "⏳ Tünel bulundu, WebSocket bağlantısı kuruluyor...";
+            authErrText.style.display = 'block';
+
             try {
                 ws = new WebSocket(wssUrl);
             } catch (e) {
@@ -2006,6 +2032,12 @@
                 authErrText.style.display = 'block';
                 return;
             }
+
+            ws.onerror = () => {
+                authErrText.style.color = '#ef4444';
+                authErrText.textContent = "❌ WebSocket tüneline erişilemedi! PC uygulamasının açık ve tünelin aktif olduğunu kontrol edin.";
+                authErrText.style.display = 'block';
+            };
 
             ws.onmessage = (event) => {
                 try {
