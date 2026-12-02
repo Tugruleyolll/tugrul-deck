@@ -20,6 +20,7 @@ import urllib.request
 import zipfile
 import comtypes
 from comtypes import CLSCTX_ALL
+import media_helper
 import obsws_python as obs
 from PIL import ImageGrab
 import psutil
@@ -28,7 +29,13 @@ from pycaw.pycaw import AudioUtilities, IAudioEndpointVolume
 import screen_brightness_control as sbc
 import websockets
 
-BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+if getattr(sys, "frozen", False):
+  BASE_DIR = os.path.dirname(sys.executable)
+  BUNDLE_DIR = getattr(sys, "_MEIPASS", BASE_DIR)
+else:
+  BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+  BUNDLE_DIR = BASE_DIR
+
 if sys.stdout is None:
   sys.stdout = open(
       os.path.join(BASE_DIR, "deck.log"), "w", encoding="utf-8", buffering=1
@@ -40,17 +47,21 @@ pyautogui.FAILSAFE = True
 
 # --- VERSION & AUTO-UPDATE CONFIGURATION ---
 GITHUB_REPO = "Tugruleyolll/tugrul-deck"
-VERSION_FILE = os.path.join(BASE_DIR, "version.json")
+VERSION_FILE = (
+    os.path.join(BUNDLE_DIR, "version.json")
+    if os.path.exists(os.path.join(BUNDLE_DIR, "version.json"))
+    else os.path.join(BASE_DIR, "version.json")
+)
 
 
 def get_local_version():
   try:
     if os.path.exists(VERSION_FILE):
       with open(VERSION_FILE, "r", encoding="utf-8") as f:
-        return json.load(f).get("version", "1.2.0").lstrip("v")
+        return json.load(f).get("version", "2.1.0").lstrip("v")
   except Exception:
     pass
-  return "1.2.0"
+  return "2.1.0"
 
 
 CURRENT_VERSION = get_local_version()
@@ -60,6 +71,7 @@ UPDATE_CACHE = {
     "latest_version": CURRENT_VERSION,
     "release_notes": "",
     "release_url": f"https://github.com/{GITHUB_REPO}/releases",
+    "exe_download_url": "",
 }
 
 
@@ -93,10 +105,17 @@ def check_github_update(force=False):
       notes = str(data.get("body", "")).strip()[:240]
       html_url = data.get("html_url", UPDATE_CACHE["release_url"])
 
+      exe_url = ""
+      for asset in data.get("assets", []):
+        if str(asset.get("name", "")).lower().endswith(".exe"):
+          exe_url = asset.get("browser_download_url", "")
+          break
+
       UPDATE_CACHE["checked_at"] = now
       UPDATE_CACHE["latest_version"] = latest_tag
       UPDATE_CACHE["release_notes"] = notes
       UPDATE_CACHE["release_url"] = html_url
+      UPDATE_CACHE["exe_download_url"] = exe_url
       UPDATE_CACHE["update_available"] = parse_semver(
           latest_tag
       ) > parse_semver(CURRENT_VERSION)
@@ -107,8 +126,39 @@ def check_github_update(force=False):
 
 
 def perform_self_update():
-  """Safely downloads latest release ZIP from GitHub without overwriting deck_token.txt or .env"""
+  """Updates either the frozen Windows .exe from GitHub Releases or source files from main.zip."""
   try:
+    if getattr(sys, "frozen", False):
+      upd = check_github_update(force=True)
+      exe_url = upd.get("exe_download_url")
+      if not exe_url:
+        return (
+            False,
+            "GitHub Release içinde güncel TugrulDeck.exe bulunamadı.",
+        )
+
+      current_exe = sys.executable
+      new_exe = current_exe + ".new"
+      old_exe = current_exe + ".old"
+
+      if os.path.exists(old_exe):
+        try:
+          os.remove(old_exe)
+        except Exception:
+          pass
+
+      req = urllib.request.Request(
+          exe_url, headers={"User-Agent": "TugrulDeck-Updater"}
+      )
+      with urllib.request.urlopen(req, timeout=45) as resp, open(
+          new_exe, "wb"
+      ) as out_f:
+        shutil.copyfileobj(resp, out_f)
+
+      os.rename(current_exe, old_exe)
+      os.rename(new_exe, current_exe)
+      return True, "Yeni sürüm indirildi, uygulama yeniden başlatılıyor..."
+
     zip_url = f"https://github.com/{GITHUB_REPO}/archive/refs/heads/main.zip"
     tmp_zip = os.path.join(BASE_DIR, "_update_pkg.zip")
     tmp_dir = os.path.join(BASE_DIR, "_update_extract")
@@ -129,10 +179,10 @@ def perform_self_update():
 
     extracted_items = os.listdir(tmp_dir)
     if not extracted_items:
-      return False, "ArÅŸiv boÅŸ Ã§Ä±ktÄ±."
+      return False, "Arşiv boş çıktı."
 
     src_root = os.path.join(tmp_dir, extracted_items[0])
-    protected_files = {"deck_token.txt", ".env", "deck.log"}
+    protected_files = {"deck_token.txt", "config.json", ".env", "deck.log"}
 
     for item in os.listdir(src_root):
       if item in protected_files or item.startswith("."):
@@ -148,9 +198,9 @@ def perform_self_update():
 
     os.remove(tmp_zip)
     shutil.rmtree(tmp_dir, ignore_errors=True)
-    return True, "GÃ¼ncelleme tamamlandÄ±, sunucu yeniden baÅŸlatÄ±lÄ±yor..."
+    return True, "Güncelleme tamamlandı, sunucu yeniden başlatılıyor..."
   except Exception as e:
-    return False, f"GÃ¼ncelleme hatasÄ±: {e}"
+    return False, f"Güncelleme hatası: {e}"
 
 
 # --- SECURITY CONFIGURATION & ALLOWLISTS ---
@@ -209,11 +259,10 @@ ALLOWED_HOTKEYS = {
 ALLOWED_PRESS_KEYS = {"f14", "playpause", "nexttrack", "prevtrack"}
 
 AUTHENTICATED_CLIENTS = set()
-HELPER_PATH = os.path.join(BASE_DIR, "media_helper.py")
-
 CHAT_HISTORY = []
 SEEN_MSG_IDS = deque(maxlen=300)
 SHUTDOWN_TARGET_TIME = 0
+NO_WINDOW_FLAG = getattr(subprocess, "CREATE_NO_WINDOW", 0)
 
 
 def get_local_ips():
@@ -315,7 +364,7 @@ def get_system_stats():
     }
 
 
-# --- 2. ISOLATED MEDIA READER & HARDWARE KEYS ---
+# --- 2. IN-PROCESS MEDIA READER & HARDWARE KEYS ---
 def get_window_title_fallback():
   titles = []
 
@@ -342,7 +391,7 @@ def get_window_title_fallback():
             return {
                 "type": "media_update",
                 "title": song,
-                "artist": "YouTube Music â€¢ Browser",
+                "artist": "YouTube Music • Browser",
                 "playing": True,
             }
   return None
@@ -350,16 +399,7 @@ def get_window_title_fallback():
 
 def call_media_helper(cmd=None):
   try:
-    args = [sys.executable, HELPER_PATH]
-    if cmd:
-      args.append(cmd)
-    out = subprocess.check_output(
-        args,
-        stderr=subprocess.DEVNULL,
-        creationflags=subprocess.CREATE_NO_WINDOW,
-        timeout=2.5,
-    )
-    data = json.loads(out.decode("utf-8").strip())
+    data = asyncio.run(asyncio.wait_for(media_helper.run(cmd), timeout=2.0))
     if data and data.get("title"):
       return data
   except Exception:
@@ -371,8 +411,8 @@ def call_media_helper(cmd=None):
 
   return {
       "type": "media_update",
-      "title": "Åu an bir ÅŸey Ã§almÄ±yor",
-      "artist": "Browser â€¢ Media Session",
+      "title": "Şu an bir şey çalmıyor",
+      "artist": "Sistem Medya Oturumu",
       "playing": False,
   }
 
@@ -501,12 +541,14 @@ def handle_power_command(cmd, minutes=0):
         ["shutdown", "/a"],
         stdout=subprocess.DEVNULL,
         stderr=subprocess.DEVNULL,
+        creationflags=NO_WINDOW_FLAG,
     )
     seconds = int(minutes) * 60
     subprocess.run(
         ["shutdown", "/s", "/t", str(seconds)],
         stdout=subprocess.DEVNULL,
         stderr=subprocess.DEVNULL,
+        creationflags=NO_WINDOW_FLAG,
     )
     SHUTDOWN_TARGET_TIME = time.time() + seconds
   elif cmd == "cancel_shutdown":
@@ -514,6 +556,7 @@ def handle_power_command(cmd, minutes=0):
         ["shutdown", "/a"],
         stdout=subprocess.DEVNULL,
         stderr=subprocess.DEVNULL,
+        creationflags=NO_WINDOW_FLAG,
     )
     SHUTDOWN_TARGET_TIME = 0
   elif cmd == "sleep_now":
@@ -644,14 +687,21 @@ async def kick_chat_listener():
         async with websockets.connect(
             ws_url, additional_headers={"Origin": "https://kick.com"}
         ) as kws:
-          await kws.send(json.dumps({"connect": {"token": token}, "id": 1}))
+          await kws.send(
+              json.dumps(
+                  {"connect": {"token": token}, "id": 1}, ensure_ascii=False
+              )
+          )
           conn_reply = json.loads(await asyncio.wait_for(kws.recv(), timeout=5))
           if "connect" in conn_reply:
             await kws.send(
-                json.dumps({
-                    "subscribe": {"channel": f"chatrooms.{chatroom_id}.v2"},
-                    "id": 2,
-                })
+                json.dumps(
+                    {
+                        "subscribe": {"channel": f"chatrooms.{chatroom_id}.v2"},
+                        "id": 2,
+                    },
+                    ensure_ascii=False,
+                )
             )
             await broadcast({
                 "type": "chat_status",
@@ -710,6 +760,12 @@ class HardenedHTTPRequestHandler(SimpleHTTPRequestHandler):
 
     super().do_GET()
 
+  def guess_type(self, path):
+    mime = super().guess_type(path)
+    if mime == "text/html":
+      return "text/html; charset=utf-8"
+    return mime
+
   def list_directory(self, path):
     self.send_error(403, "Directory listing forbidden")
     return None
@@ -736,7 +792,12 @@ class HardenedHTTPRequestHandler(SimpleHTTPRequestHandler):
 
 
 def start_http_server():
-  handler = partial(HardenedHTTPRequestHandler, directory=BASE_DIR)
+  serve_dir = (
+      BUNDLE_DIR
+      if os.path.exists(os.path.join(BUNDLE_DIR, "index.html"))
+      else BASE_DIR
+  )
+  handler = partial(HardenedHTTPRequestHandler, directory=serve_dir)
   httpd = ThreadingHTTPServer(("0.0.0.0", 8000), handler)
   print("Hardened HTTP UI Server listening on port 8000...")
   httpd.serve_forever()
@@ -745,7 +806,7 @@ def start_http_server():
 async def broadcast(payload):
   if not AUTHENTICATED_CLIENTS:
     return
-  msg = json.dumps(payload)
+  msg = json.dumps(payload, ensure_ascii=False)
   for client in list(AUTHENTICATED_CLIENTS):
     try:
       await client.send(msg)
@@ -818,7 +879,9 @@ async def handle_command(websocket):
   msg_timestamps = deque()
 
   try:
-    await websocket.send(json.dumps({"type": "auth_required"}))
+    await websocket.send(
+        json.dumps({"type": "auth_required"}, ensure_ascii=False)
+    )
 
     async for message in websocket:
       if isinstance(message, bytes) or len(message) > MAX_MSG_BYTES:
@@ -850,59 +913,89 @@ async def handle_command(websocket):
           if secrets.compare_digest(value.strip(), ACCESS_TOKEN):
             authenticated = True
             AUTHENTICATED_CLIENTS.add(websocket)
-            await websocket.send(json.dumps({"type": "auth_ok"}))
-            await websocket.send(json.dumps(get_audio_state()))
             await websocket.send(
-                json.dumps(await asyncio.to_thread(get_brightness_state))
-            )
-            await websocket.send(json.dumps(get_system_stats()))
-            await websocket.send(
-                json.dumps(await asyncio.to_thread(call_media_helper, None))
+                json.dumps({"type": "auth_ok"}, ensure_ascii=False)
             )
             await websocket.send(
-                json.dumps(await asyncio.to_thread(get_obs_state))
+                json.dumps(get_audio_state(), ensure_ascii=False)
             )
-            await websocket.send(json.dumps(get_power_state()))
             await websocket.send(
-                json.dumps({"type": "chat_history", "messages": CHAT_HISTORY})
+                json.dumps(
+                    await asyncio.to_thread(get_brightness_state),
+                    ensure_ascii=False,
+                )
+            )
+            await websocket.send(
+                json.dumps(get_system_stats(), ensure_ascii=False)
+            )
+            await websocket.send(
+                json.dumps(
+                    await asyncio.to_thread(call_media_helper, None),
+                    ensure_ascii=False,
+                )
+            )
+            await websocket.send(
+                json.dumps(
+                    await asyncio.to_thread(get_obs_state), ensure_ascii=False
+                )
+            )
+            await websocket.send(
+                json.dumps(get_power_state(), ensure_ascii=False)
+            )
+            await websocket.send(
+                json.dumps(
+                    {"type": "chat_history", "messages": CHAT_HISTORY},
+                    ensure_ascii=False,
+                )
             )
 
             upd = await asyncio.to_thread(check_github_update, False)
             await websocket.send(
-                json.dumps({
-                    "type": "version_info",
-                    "current": CURRENT_VERSION,
-                    "latest": upd["latest_version"],
-                    "update_available": upd["update_available"],
-                    "notes": upd["release_notes"],
-                    "url": upd["release_url"],
-                })
+                json.dumps(
+                    {
+                        "type": "version_info",
+                        "current": CURRENT_VERSION,
+                        "latest": upd["latest_version"],
+                        "update_available": upd["update_available"],
+                        "notes": upd["release_notes"],
+                        "url": upd["release_url"],
+                    },
+                    ensure_ascii=False,
+                )
             )
             continue
-        await websocket.send(json.dumps({"type": "auth_failed"}))
+        await websocket.send(
+            json.dumps({"type": "auth_failed"}, ensure_ascii=False)
+        )
         await websocket.close(1008, "Authentication failed")
         return
 
       if action == "check_update":
         upd = await asyncio.to_thread(check_github_update, True)
         await websocket.send(
-            json.dumps({
-                "type": "version_info",
-                "current": CURRENT_VERSION,
-                "latest": upd["latest_version"],
-                "update_available": upd["update_available"],
-                "notes": upd["release_notes"],
-                "url": upd["release_url"],
-            })
+            json.dumps(
+                {
+                    "type": "version_info",
+                    "current": CURRENT_VERSION,
+                    "latest": upd["latest_version"],
+                    "update_available": upd["update_available"],
+                    "notes": upd["release_notes"],
+                    "url": upd["release_url"],
+                },
+                ensure_ascii=False,
+            )
         )
 
       elif action == "apply_update":
         await websocket.send(
-            json.dumps({
-                "type": "update_status",
-                "status": "updating",
-                "message": "GitHub Ã¼zerinden gÃ¼ncelleme indiriliyor...",
-            })
+            json.dumps(
+                {
+                    "type": "update_status",
+                    "status": "updating",
+                    "message": "GitHub üzerinden güncelleme indiriliyor...",
+                },
+                ensure_ascii=False,
+            )
         )
         ok, msg = await asyncio.to_thread(perform_self_update)
         if ok:
@@ -912,11 +1005,16 @@ async def handle_command(websocket):
               "message": msg,
           })
           await asyncio.sleep(1.0)
-          os.execv(sys.executable, [sys.executable] + sys.argv)
+          subprocess.Popen(
+              [sys.executable] + sys.argv[1:],
+              creationflags=NO_WINDOW_FLAG,
+          )
+          os._exit(0)
         else:
           await websocket.send(
               json.dumps(
-                  {"type": "update_status", "status": "error", "message": msg}
+                  {"type": "update_status", "status": "error", "message": msg},
+                  ensure_ascii=False,
               )
           )
 
@@ -946,7 +1044,7 @@ async def handle_command(websocket):
       elif action == "get_screen":
         frame = await asyncio.to_thread(capture_screen_base64)
         if frame:
-          await websocket.send(json.dumps(frame))
+          await websocket.send(json.dumps(frame, ensure_ascii=False))
 
       elif action == "power" and isinstance(value, dict):
         cmd_type = value.get("cmd")
@@ -988,7 +1086,7 @@ async def handle_command(websocket):
 
 
 async def main():
-  print(f"TuÄŸrul Deck v{CURRENT_VERSION} | Access Token: {ACCESS_TOKEN}")
+  print(f"Tuğrul Deck v{CURRENT_VERSION} | Access Token: {ACCESS_TOKEN}")
   threading.Thread(target=start_http_server, daemon=True).start()
   asyncio.create_task(monitor_system_loop())
   asyncio.create_task(kick_chat_listener())
