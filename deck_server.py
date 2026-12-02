@@ -1,4 +1,4 @@
-import asyncio
+﻿import asyncio
 import base64
 from collections import deque
 import ctypes
@@ -129,7 +129,7 @@ def perform_self_update():
 
     extracted_items = os.listdir(tmp_dir)
     if not extracted_items:
-      return False, "Arşiv boş çıktı."
+      return False, "ArÅŸiv boÅŸ Ã§Ä±ktÄ±."
 
     src_root = os.path.join(tmp_dir, extracted_items[0])
     protected_files = {"deck_token.txt", ".env", "deck.log"}
@@ -148,9 +148,9 @@ def perform_self_update():
 
     os.remove(tmp_zip)
     shutil.rmtree(tmp_dir, ignore_errors=True)
-    return True, "Güncelleme tamamlandı, sunucu yeniden başlatılıyor..."
+    return True, "GÃ¼ncelleme tamamlandÄ±, sunucu yeniden baÅŸlatÄ±lÄ±yor..."
   except Exception as e:
-    return False, f"Güncelleme hatası: {e}"
+    return False, f"GÃ¼ncelleme hatasÄ±: {e}"
 
 
 # --- SECURITY CONFIGURATION & ALLOWLISTS ---
@@ -342,7 +342,7 @@ def get_window_title_fallback():
             return {
                 "type": "media_update",
                 "title": song,
-                "artist": "YouTube Music • Browser",
+                "artist": "YouTube Music â€¢ Browser",
                 "playing": True,
             }
   return None
@@ -371,8 +371,8 @@ def call_media_helper(cmd=None):
 
   return {
       "type": "media_update",
-      "title": "Şu an bir şey çalmıyor",
-      "artist": "Browser • Media Session",
+      "title": "Åu an bir ÅŸey Ã§almÄ±yor",
+      "artist": "Browser â€¢ Media Session",
       "playing": False,
   }
 
@@ -901,7 +901,7 @@ async def handle_command(websocket):
             json.dumps({
                 "type": "update_status",
                 "status": "updating",
-                "message": "GitHub üzerinden güncelleme indiriliyor...",
+                "message": "GitHub Ã¼zerinden gÃ¼ncelleme indiriliyor...",
             })
         )
         ok, msg = await asyncio.to_thread(perform_self_update)
@@ -988,7 +988,7 @@ async def handle_command(websocket):
 
 
 async def main():
-  print(f"Tuğrul Deck v{CURRENT_VERSION} | Access Token: {ACCESS_TOKEN}")
+  print(f"TuÄŸrul Deck v{CURRENT_VERSION} | Access Token: {ACCESS_TOKEN}")
   threading.Thread(target=start_http_server, daemon=True).start()
   asyncio.create_task(monitor_system_loop())
   asyncio.create_task(kick_chat_listener())

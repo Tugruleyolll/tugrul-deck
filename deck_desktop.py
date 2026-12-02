@@ -1,17 +1,41 @@
 import asyncio
 import base64
+import ctypes
 import json
+import multiprocessing
 import os
 import secrets
 import socket
+import sys
 import threading
+import winreg
 import customtkinter as ctk
 import deck_server
 from PIL import Image
+import pystray
 import qrcode
 
-BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+if getattr(sys, "frozen", False):
+  BASE_DIR = os.path.dirname(sys.executable)
+  BUNDLE_DIR = getattr(sys, "_MEIPASS", BASE_DIR)
+else:
+  BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+  BUNDLE_DIR = BASE_DIR
+
 CONFIG_FILE = os.path.join(BASE_DIR, "config.json")
+ICON_PNG = (
+    os.path.join(BASE_DIR, "icon.png")
+    if os.path.exists(os.path.join(BASE_DIR, "icon.png"))
+    else os.path.join(BUNDLE_DIR, "icon.png")
+)
+ICON_ICO = (
+    os.path.join(BASE_DIR, "icon.ico")
+    if os.path.exists(os.path.join(BASE_DIR, "icon.ico"))
+    else os.path.join(BUNDLE_DIR, "icon.ico")
+)
+
+RUN_REG_PATH = r"Software\Microsoft\Windows\CurrentVersion\Run"
+APP_REG_NAME = "TugrulDeck"
 
 TRANSLATIONS = {
     "tr": {
@@ -38,10 +62,14 @@ TRANSLATIONS = {
         "clients_count": "📲 Bağlı Telefon: {count}",
         "obs_connected": "🎥 OBS Studio: Bağlı ve Hazır",
         "obs_waiting": "🎥 OBS Studio: Kapalı (Bekleniyor)",
-        "ready_msg": "Hazır. Telefon uygulamasından eşleştirme kodunu girin.",
+        "ready_msg": "Hazır. Pencere kapatılırsa sistem tepsisinde çalışır.",
         "pair_copied": "✅ Eşleştirme kodu kopyalandı! Telefona yapıştırın.",
         "token_regen": "🔄 Yeni güvenlik anahtarı oluşturuldu!",
         "settings_saved": "✅ Ayarlar kaydedildi ve uygulandı!",
+        "sys_section_title": "🖥️ Sistem & Başlangıç Ayarları",
+        "autostart_label": "Windows açılışında otomatik başlat",
+        "tray_minimize_label": "Kapat (✕) tuşuna basınca sistem tepsisine küçült",
+        "sys_saved": "✅ Sistem ayarı güncellendi!",
         "lang_section_title": "🌐 Dil Seçimi / Language",
         "lang_desc": "Masaüstü kontrol merkezi arayüz dilini seçin:",
         "lang_saved": "✅ Dil Türkçe olarak güncellendi!",
@@ -56,6 +84,9 @@ TRANSLATIONS = {
             "Yerel IP Adresi: {ip}   |   WebSocket Portu: 8765   |   USB Modu:"
             " 127.0.0.1:8765"
         ),
+        "tray_show": "🎛️ Kontrol Panelini Aç",
+        "tray_copy": "📋 Eşleştirme Kodunu Kopyala",
+        "tray_quit": "❌ Tamamen Çıkış Yap",
     },
     "en": {
         "window_title": (
@@ -81,10 +112,14 @@ TRANSLATIONS = {
         "clients_count": "📲 Connected Phones: {count}",
         "obs_connected": "🎥 OBS Studio: Connected & Ready",
         "obs_waiting": "🎥 OBS Studio: Offline (Waiting)",
-        "ready_msg": "Ready. Paste the pairing code into your mobile app.",
+        "ready_msg": "Ready. Closing the window minimizes to system tray.",
         "pair_copied": "✅ Pairing code copied! Paste it into the mobile app.",
         "token_regen": "🔄 New security token generated!",
         "settings_saved": "✅ Settings saved and applied!",
+        "sys_section_title": "🖥️ System & Startup Settings",
+        "autostart_label": "Start automatically with Windows",
+        "tray_minimize_label": "Minimize to system tray when clicking Close (✕)",
+        "sys_saved": "✅ System setting updated!",
         "lang_section_title": "🌐 Language / Dil Seçimi",
         "lang_desc": "Select desktop control center interface language:",
         "lang_saved": "✅ Language updated to English!",
@@ -99,6 +134,9 @@ TRANSLATIONS = {
             "Local IP Address: {ip}   |   WebSocket Port: 8765   |   USB Mode:"
             " 127.0.0.1:8765"
         ),
+        "tray_show": "🎛️ Open Control Panel",
+        "tray_copy": "📋 Copy Pairing Code",
+        "tray_quit": "❌ Quit Completely",
     },
 }
 
@@ -115,11 +153,53 @@ def get_local_ip():
       return "127.0.0.1"
 
 
+def get_startup_command():
+  if getattr(sys, "frozen", False):
+    return f'"{sys.executable}" --minimized'
+  pythonw = sys.executable.replace("python.exe", "pythonw.exe")
+  if not os.path.exists(pythonw):
+    pythonw = sys.executable
+  script_path = os.path.abspath(__file__)
+  return f'"{pythonw}" "{script_path}" --minimized'
+
+
+def is_autostart_enabled():
+  try:
+    with winreg.OpenKey(
+        winreg.HKEY_CURRENT_USER, RUN_REG_PATH, 0, winreg.KEY_READ
+    ) as key:
+      val, _ = winreg.QueryValueEx(key, APP_REG_NAME)
+      return bool(val)
+  except Exception:
+    return False
+
+
+def set_autostart_enabled(enable: bool):
+  try:
+    with winreg.OpenKey(
+        winreg.HKEY_CURRENT_USER, RUN_REG_PATH, 0, winreg.KEY_SET_VALUE
+    ) as key:
+      if enable:
+        winreg.SetValueEx(
+            key, APP_REG_NAME, 0, winreg.REG_SZ, get_startup_command()
+        )
+      else:
+        try:
+          winreg.DeleteValue(key, APP_REG_NAME)
+        except FileNotFoundError:
+          pass
+    return True
+  except Exception as e:
+    print("Autostart registry error:", e)
+    return False
+
+
 def load_config():
   default_cfg = {
       "kick_channel": "tugruleyolll",
       "obs_password": "",
       "language": "tr",
+      "minimize_to_tray": True,
       "port_http": 8000,
       "port_ws": 8765,
   }
@@ -141,7 +221,7 @@ def save_config(cfg):
 
 class TugrulDeckDesktopApp(ctk.CTk):
 
-  def __init__(self):
+  def __init__(self, start_minimized=False):
     super().__init__()
 
     self.cfg = load_config()
@@ -152,20 +232,101 @@ class TugrulDeckDesktopApp(ctk.CTk):
     self.local_ip = get_local_ip()
     self.server_running = False
     self.active_tab = "dashboard"
+    self.tray_icon = None
 
     self.title(self.t("window_title"))
-    self.geometry("780x535")
+    self.geometry("780x575")
     self.resizable(False, False)
 
     ctk.set_appearance_mode("dark")
     ctk.set_default_color_theme("blue")
     self.configure(fg_color="#070b14")
 
-    self.protocol("WM_DELETE_WINDOW", self.on_closing)
+    self._apply_window_icon()
+    self.protocol("WM_DELETE_WINDOW", self.on_window_close_clicked)
 
     self._build_ui()
     self.start_backend_server()
+    self.start_tray_icon()
     self.after(1000, self.refresh_status_loop)
+
+    if start_minimized:
+      self.after(100, self.withdraw)
+
+  def _apply_window_icon(self):
+    try:
+      if os.path.exists(ICON_ICO):
+        self.iconbitmap(ICON_ICO)
+      elif os.path.exists(ICON_PNG):
+        ico_path = os.path.join(BASE_DIR, "icon.ico")
+        img = Image.open(ICON_PNG).convert("RGBA")
+        img.save(
+            ico_path,
+            format="ICO",
+            sizes=[(256, 256), (128, 128), (64, 64), (32, 32), (16, 16)],
+        )
+        self.iconbitmap(ico_path)
+    except Exception as e:
+      print("Window icon warning:", e)
+
+  def _load_tray_pil_image(self):
+    if os.path.exists(ICON_PNG):
+      try:
+        return Image.open(ICON_PNG).convert("RGBA").resize((64, 64))
+      except Exception:
+        pass
+    img = Image.new("RGBA", (64, 64), (15, 23, 42, 255))
+    return img
+
+  def start_tray_icon(self):
+    def build_menu():
+      return pystray.Menu(
+          pystray.MenuItem(
+              self.t("tray_show"),
+              lambda icon, item: self.after(0, self.show_from_tray),
+              default=True,
+          ),
+          pystray.MenuItem(
+              self.t("tray_copy"),
+              lambda icon, item: self.after(0, self.copy_pairing_code),
+          ),
+          pystray.Menu.SEPARATOR,
+          pystray.MenuItem(
+              self.t("tray_quit"),
+              lambda icon, item: self.after(0, self.quit_completely),
+          ),
+      )
+
+    def run_tray():
+      self.tray_icon = pystray.Icon(
+          "TugrulDeck",
+          self._load_tray_pil_image(),
+          "Tuğrul Deck",
+          menu=build_menu(),
+      )
+      self.tray_icon.run()
+
+    threading.Thread(target=run_tray, daemon=True).start()
+
+  def show_from_tray(self):
+    self.deiconify()
+    self.lift()
+    self.focus_force()
+
+  def on_window_close_clicked(self):
+    if self.cfg.get("minimize_to_tray", True):
+      self.withdraw()
+    else:
+      self.quit_completely()
+
+  def quit_completely(self):
+    if self.tray_icon:
+      try:
+        self.tray_icon.stop()
+      except Exception:
+        pass
+    self.destroy()
+    os._exit(0)
 
   def t(self, key, **kwargs):
     text = TRANSLATIONS.get(self.lang, TRANSLATIONS["tr"]).get(key, key)
@@ -261,7 +422,7 @@ class TugrulDeckDesktopApp(ctk.CTk):
         font=ctk.CTkFont(size=14, weight="bold"),
         text_color="#f8fafc",
     )
-    self.qr_title_lbl.pack(pady=(12, 3))
+    self.qr_title_lbl.pack(pady=(14, 3))
 
     self.qr_desc_lbl = ctk.CTkLabel(
         left_card,
@@ -269,10 +430,10 @@ class TugrulDeckDesktopApp(ctk.CTk):
         font=ctk.CTkFont(size=11),
         text_color="#94a3b8",
     )
-    self.qr_desc_lbl.pack(pady=(0, 6))
+    self.qr_desc_lbl.pack(pady=(0, 8))
 
     self.qr_label = ctk.CTkLabel(left_card, text="")
-    self.qr_label.pack(pady=2)
+    self.qr_label.pack(pady=4)
 
     self.pair_entry = ctk.CTkEntry(
         left_card,
@@ -283,20 +444,20 @@ class TugrulDeckDesktopApp(ctk.CTk):
         border_color="#38bdf8",
         text_color="#38bdf8",
     )
-    self.pair_entry.pack(pady=(8, 6))
+    self.pair_entry.pack(pady=(10, 8))
     self._refresh_pairing_widgets()
 
     self.copy_pair_btn = ctk.CTkButton(
         left_card,
         text=self.t("copy_pair"),
         width=285,
-        height=32,
+        height=34,
         fg_color="#0284c7",
         hover_color="#0369a1",
         font=ctk.CTkFont(size=12, weight="bold"),
         command=self.copy_pairing_code,
     )
-    self.copy_pair_btn.pack(pady=(2, 6))
+    self.copy_pair_btn.pack(pady=(2, 8))
 
     bottom_pair_row = ctk.CTkFrame(left_card, fg_color="transparent")
     bottom_pair_row.pack(pady=2)
@@ -424,6 +585,60 @@ class TugrulDeckDesktopApp(ctk.CTk):
         self.content_container, fg_color="transparent"
     )
 
+    # 1. System Tray & Windows Autostart Card
+    sys_card = ctk.CTkFrame(
+        self.settings_frame,
+        fg_color="#0f172a",
+        corner_radius=16,
+        border_width=1,
+        border_color="#1e293b",
+    )
+    sys_card.pack(fill="x", pady=(0, 10))
+
+    sys_top = ctk.CTkFrame(sys_card, fg_color="transparent")
+    sys_top.pack(fill="x", padx=18, pady=(12, 6))
+
+    self.sys_title_lbl = ctk.CTkLabel(
+        sys_top,
+        text=self.t("sys_section_title"),
+        font=ctk.CTkFont(size=14, weight="bold"),
+        text_color="#f8fafc",
+    )
+    self.sys_title_lbl.pack(side="left")
+
+    self.sys_status_lbl = ctk.CTkLabel(
+        sys_top,
+        text="",
+        font=ctk.CTkFont(size=11, weight="bold"),
+        text_color="#22c55e",
+    )
+    self.sys_status_lbl.pack(side="right")
+
+    self.autostart_var = ctk.BooleanVar(value=is_autostart_enabled())
+    self.autostart_switch = ctk.CTkSwitch(
+        sys_card,
+        text=self.t("autostart_label"),
+        variable=self.autostart_var,
+        font=ctk.CTkFont(size=12, weight="bold"),
+        progress_color="#0284c7",
+        command=self.on_toggle_autostart,
+    )
+    self.autostart_switch.pack(anchor="w", padx=18, pady=(2, 6))
+
+    self.tray_min_var = ctk.BooleanVar(
+        value=self.cfg.get("minimize_to_tray", True)
+    )
+    self.tray_min_switch = ctk.CTkSwitch(
+        sys_card,
+        text=self.t("tray_minimize_label"),
+        variable=self.tray_min_var,
+        font=ctk.CTkFont(size=12, weight="bold"),
+        progress_color="#0284c7",
+        command=self.on_toggle_tray_minimize,
+    )
+    self.tray_min_switch.pack(anchor="w", padx=18, pady=(0, 12))
+
+    # 2. Language Card
     lang_card = ctk.CTkFrame(
         self.settings_frame,
         fg_color="#0f172a",
@@ -431,34 +646,34 @@ class TugrulDeckDesktopApp(ctk.CTk):
         border_width=1,
         border_color="#1e293b",
     )
-    lang_card.pack(fill="x", pady=(0, 12))
+    lang_card.pack(fill="x", pady=(0, 10))
 
     self.lang_title_lbl = ctk.CTkLabel(
         lang_card,
         text=self.t("lang_section_title"),
-        font=ctk.CTkFont(size=15, weight="bold"),
+        font=ctk.CTkFont(size=14, weight="bold"),
         text_color="#f8fafc",
     )
-    self.lang_title_lbl.pack(anchor="w", padx=18, pady=(14, 4))
+    self.lang_title_lbl.pack(anchor="w", padx=18, pady=(12, 2))
 
     self.lang_desc_lbl = ctk.CTkLabel(
         lang_card,
         text=self.t("lang_desc"),
-        font=ctk.CTkFont(size=12),
+        font=ctk.CTkFont(size=11),
         text_color="#94a3b8",
     )
-    self.lang_desc_lbl.pack(anchor="w", padx=18, pady=(0, 12))
+    self.lang_desc_lbl.pack(anchor="w", padx=18, pady=(0, 8))
 
     btn_row = ctk.CTkFrame(lang_card, fg_color="transparent")
-    btn_row.pack(anchor="w", padx=18, pady=(0, 16))
+    btn_row.pack(anchor="w", padx=18, pady=(0, 12))
 
     self.btn_lang_tr = ctk.CTkButton(
         btn_row,
         text="🇹🇷 Türkçe (TR)",
-        width=150,
-        height=36,
-        corner_radius=10,
-        font=ctk.CTkFont(size=13, weight="bold"),
+        width=145,
+        height=32,
+        corner_radius=9,
+        font=ctk.CTkFont(size=12, weight="bold"),
         command=lambda: self.change_language("tr"),
     )
     self.btn_lang_tr.pack(side="left", padx=(0, 10))
@@ -466,10 +681,10 @@ class TugrulDeckDesktopApp(ctk.CTk):
     self.btn_lang_en = ctk.CTkButton(
         btn_row,
         text="🇬🇧 English (EN)",
-        width=150,
-        height=36,
-        corner_radius=10,
-        font=ctk.CTkFont(size=13, weight="bold"),
+        width=145,
+        height=32,
+        corner_radius=9,
+        font=ctk.CTkFont(size=12, weight="bold"),
         command=lambda: self.change_language("en"),
     )
     self.btn_lang_en.pack(side="left")
@@ -477,11 +692,12 @@ class TugrulDeckDesktopApp(ctk.CTk):
     self.lang_status_lbl = ctk.CTkLabel(
         btn_row,
         text="",
-        font=ctk.CTkFont(size=12, weight="bold"),
+        font=ctk.CTkFont(size=11, weight="bold"),
         text_color="#22c55e",
     )
     self.lang_status_lbl.pack(side="left", padx=14)
 
+    # 3. Update Card
     upd_card = ctk.CTkFrame(
         self.settings_frame,
         fg_color="#0f172a",
@@ -489,32 +705,32 @@ class TugrulDeckDesktopApp(ctk.CTk):
         border_width=1,
         border_color="#1e293b",
     )
-    upd_card.pack(fill="x", pady=(0, 12))
+    upd_card.pack(fill="x", pady=(0, 10))
 
     self.upd_title_lbl = ctk.CTkLabel(
         upd_card,
         text=self.t("update_section_title"),
-        font=ctk.CTkFont(size=15, weight="bold"),
+        font=ctk.CTkFont(size=14, weight="bold"),
         text_color="#f8fafc",
     )
-    self.upd_title_lbl.pack(anchor="w", padx=18, pady=(14, 4))
+    self.upd_title_lbl.pack(anchor="w", padx=18, pady=(12, 2))
 
     self.cur_ver_lbl = ctk.CTkLabel(
         upd_card,
         text=self.t("current_ver"),
-        font=ctk.CTkFont(size=12, weight="bold"),
+        font=ctk.CTkFont(size=11, weight="bold"),
         text_color="#38bdf8",
     )
-    self.cur_ver_lbl.pack(anchor="w", padx=18, pady=(0, 10))
+    self.cur_ver_lbl.pack(anchor="w", padx=18, pady=(0, 8))
 
     upd_row = ctk.CTkFrame(upd_card, fg_color="transparent")
-    upd_row.pack(anchor="w", padx=18, pady=(0, 16))
+    upd_row.pack(anchor="w", padx=18, pady=(0, 12))
 
     self.check_upd_btn = ctk.CTkButton(
         upd_row,
         text=self.t("check_update_btn"),
-        width=210,
-        height=34,
+        width=200,
+        height=32,
         fg_color="#1e293b",
         hover_color="#334155",
         font=ctk.CTkFont(size=12, weight="bold"),
@@ -525,11 +741,12 @@ class TugrulDeckDesktopApp(ctk.CTk):
     self.upd_result_lbl = ctk.CTkLabel(
         upd_row,
         text="",
-        font=ctk.CTkFont(size=12),
+        font=ctk.CTkFont(size=11),
         text_color="#94a3b8",
     )
     self.upd_result_lbl.pack(side="left", padx=14)
 
+    # 4. Local Network Card
     net_card = ctk.CTkFrame(
         self.settings_frame,
         fg_color="#0f172a",
@@ -542,10 +759,10 @@ class TugrulDeckDesktopApp(ctk.CTk):
     self.net_title_lbl = ctk.CTkLabel(
         net_card,
         text=self.t("net_section_title"),
-        font=ctk.CTkFont(size=15, weight="bold"),
+        font=ctk.CTkFont(size=14, weight="bold"),
         text_color="#f8fafc",
     )
-    self.net_title_lbl.pack(anchor="w", padx=18, pady=(14, 6))
+    self.net_title_lbl.pack(anchor="w", padx=18, pady=(10, 4))
 
     self.net_info_lbl = ctk.CTkLabel(
         net_card,
@@ -555,9 +772,29 @@ class TugrulDeckDesktopApp(ctk.CTk):
         wraplength=680,
         justify="left",
     )
-    self.net_info_lbl.pack(anchor="w", padx=18, pady=(0, 14))
+    self.net_info_lbl.pack(anchor="w", padx=18, pady=(0, 10))
 
     self._update_lang_buttons_visual()
+
+  def on_toggle_autostart(self):
+    enabled = bool(self.autostart_var.get())
+    ok = set_autostart_enabled(enabled)
+    if ok:
+      self.sys_status_lbl.configure(
+          text=self.t("sys_saved"), text_color="#22c55e"
+      )
+    else:
+      self.autostart_var.set(not enabled)
+      self.sys_status_lbl.configure(
+          text="⚠️ Kayıt defteri hatası", text_color="#ef4444"
+      )
+
+  def on_toggle_tray_minimize(self):
+    self.cfg["minimize_to_tray"] = bool(self.tray_min_var.get())
+    save_config(self.cfg)
+    self.sys_status_lbl.configure(
+        text=self.t("sys_saved"), text_color="#22c55e"
+    )
 
   def _refresh_pairing_widgets(self):
     pair_code = self.get_pairing_code()
@@ -577,7 +814,7 @@ class TugrulDeckDesktopApp(ctk.CTk):
     img = qr.make_image(fill_color="#38bdf8", back_color="#070b14").convert(
         "RGB"
     )
-    ctk_img = ctk.CTkImage(light_image=img, dark_image=img, size=(165, 165))
+    ctk_img = ctk.CTkImage(light_image=img, dark_image=img, size=(170, 170))
     self.qr_label.configure(image=ctk_img)
     self.qr_label.image = ctk_img
 
@@ -629,6 +866,9 @@ class TugrulDeckDesktopApp(ctk.CTk):
     self.obs_pass_entry.configure(placeholder_text=self.t("obs_placeholder"))
     self.save_btn.configure(text=self.t("save_btn"))
     self.feedback_lbl.configure(text=self.t("ready_msg"))
+    self.sys_title_lbl.configure(text=self.t("sys_section_title"))
+    self.autostart_switch.configure(text=self.t("autostart_label"))
+    self.tray_min_switch.configure(text=self.t("tray_minimize_label"))
     self.lang_title_lbl.configure(text=self.t("lang_section_title"))
     self.lang_desc_lbl.configure(text=self.t("lang_desc"))
     self.upd_title_lbl.configure(text=self.t("update_section_title"))
@@ -725,10 +965,15 @@ class TugrulDeckDesktopApp(ctk.CTk):
 
     self.after(2500, self.refresh_status_loop)
 
-  def on_closing(self):
-    self.destroy()
-
 
 if __name__ == "__main__":
-  app = TugrulDeckDesktopApp()
+  multiprocessing.freeze_support()
+  mutex = ctypes.windll.kernel32.CreateMutexW(
+      None, False, "TugrulDeck_SingleInstance_Mutex"
+  )
+  if ctypes.windll.kernel32.GetLastError() == 183:
+    sys.exit(0)
+
+  start_min = "--minimized" in sys.argv
+  app = TugrulDeckDesktopApp(start_minimized=start_min)
   app.mainloop()
