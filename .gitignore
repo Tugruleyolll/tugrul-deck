@@ -1,7 +1,8 @@
-__pycache__/
+﻿__pycache__/
 *.pyc
 deck.log
 deck_token.txt
+config.json
 venv/
 .env
 node_modules/
@@ -11,6 +12,8 @@ mobile-apk/android/build/
 mobile-apk/android/app/build/
 dist/
 build/
+release_setup/
 *.spec
+*.old
+*.new
 icon.ico
-
