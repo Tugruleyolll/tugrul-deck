@@ -1,16 +1,10 @@
 import asyncio
 import base64
-import hashlib
-import hmac
 import json
 import os
-import re
 import secrets
-import shutil
-import subprocess
+import socket
 import threading
-import time
-import urllib.request
 import customtkinter as ctk
 import deck_server
 from PIL import Image
@@ -18,27 +12,23 @@ import qrcode
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 CONFIG_FILE = os.path.join(BASE_DIR, "config.json")
-CLOUDFLARED_EXE = os.path.join(BASE_DIR, "cloudflared.exe")
 
 TRANSLATIONS = {
     "tr": {
         "window_title": (
-            f"Tuğrul Deck v{deck_server.CURRENT_VERSION} — Uzaktan Kontrol Merkezi"
+            f"Tuğrul Deck v{deck_server.CURRENT_VERSION} — Yerel Kontrol Merkezi"
         ),
         "tab_dashboard": "🎛️ Kontrol Paneli",
         "tab_settings": "⚙️ Ayarlar",
-        "status_starting": "● Tünel Kuruluyor...",
-        "status_online": "● Bulut Tüneli Aktif",
-        "status_downloading": "● cloudflared İndiriliyor...",
-        "qr_title": "📱 Telefonu Eşleştir (Tek Seferlik)",
+        "status_online": "● Yerel Ağ Aktif",
+        "qr_title": "📱 Telefonu Eşleştir (Wi-Fi / USB)",
         "qr_desc": (
-            "PC kapansa bile telefon yeni tüneli otomatik bulur.\nQR okutun veya"
-            " Eşleştirme Kodunu telefondaki kutuya girin:"
+            "Telefon ve PC aynı Wi-Fi ağındayken QR okutun veya\nEşleştirme"
+            " Kodunu telefondaki kutuya yapıştırın:"
         ),
         "copy_pair": "📋 Eşleştirme Kodunu Kopyala",
-        "regen_token": "🔄 Yeni Oda & Kod",
-        "tunnel_ready": "🌍 Uzak Tünel: Bağlı ve Şifreli",
-        "tunnel_wait": "⏳ Cloudflare Tüneli Başlatılıyor...",
+        "regen_token": "🔄 Yeni Kod Üret",
+        "lan_ready": "📶 Yerel IP: {ip}:8765",
         "stream_cfg_title": "🎥 Yayın & Entegrasyon Ayarları",
         "kick_label": "🟢 Kick Kanal Kullanıcı Adı",
         "kick_placeholder": "Örn: tugruleyolll",
@@ -48,9 +38,9 @@ TRANSLATIONS = {
         "clients_count": "📲 Bağlı Telefon: {count}",
         "obs_connected": "🎥 OBS Studio: Bağlı ve Hazır",
         "obs_waiting": "🎥 OBS Studio: Kapalı (Bekleniyor)",
-        "ready_msg": "Hazır. Telefon uygulamasından tek seferlik kodu girin.",
+        "ready_msg": "Hazır. Telefon uygulamasından eşleştirme kodunu girin.",
         "pair_copied": "✅ Eşleştirme kodu kopyalandı! Telefona yapıştırın.",
-        "token_regen": "🔄 Yeni oda kimliği ve token oluşturuldu!",
+        "token_regen": "🔄 Yeni güvenlik anahtarı oluşturuldu!",
         "settings_saved": "✅ Ayarlar kaydedildi ve uygulandı!",
         "lang_section_title": "🌐 Dil Seçimi / Language",
         "lang_desc": "Masaüstü kontrol merkezi arayüz dilini seçin:",
@@ -61,27 +51,27 @@ TRANSLATIONS = {
         "update_checking": "GitHub kontrol ediliyor...",
         "update_latest": "✅ En güncel sürümü kullanıyorsunuz.",
         "update_found": "🚀 Yeni sürüm mevcut: v{ver}",
-        "net_section_title": "🌍 Bulut Tünel & Oda Detayları",
-        "net_info": "Oda ID: {room}   |   Aktif Tünel: {url}",
+        "net_section_title": "📶 Yerel Ağ & Bağlantı Detayları",
+        "net_info": (
+            "Yerel IP Adresi: {ip}   |   WebSocket Portu: 8765   |   USB Modu:"
+            " 127.0.0.1:8765"
+        ),
     },
     "en": {
         "window_title": (
-            f"Tugrul Deck v{deck_server.CURRENT_VERSION} — Cloud Control Center"
+            f"Tugrul Deck v{deck_server.CURRENT_VERSION} — Local Control Center"
         ),
         "tab_dashboard": "🎛️ Dashboard",
         "tab_settings": "⚙️ Settings",
-        "status_starting": "● Starting Tunnel...",
-        "status_online": "● Cloud Tunnel Active",
-        "status_downloading": "● Downloading cloudflared...",
-        "qr_title": "📱 Pair Your Phone (One-Time)",
+        "status_online": "● Local Network Active",
+        "qr_title": "📱 Pair Your Phone (Wi-Fi / USB)",
         "qr_desc": (
-            "Phone auto-discovers new tunnel URLs after PC reboot.\nScan QR or"
-            " paste the Pairing Code into the mobile app:"
+            "On the same Wi-Fi network, scan the QR code or\npaste the Pairing"
+            " Code into the mobile app:"
         ),
         "copy_pair": "📋 Copy Pairing Code",
-        "regen_token": "🔄 New Room & Code",
-        "tunnel_ready": "🌍 Cloud Tunnel: Online & Encrypted",
-        "tunnel_wait": "⏳ Starting Cloudflare Tunnel...",
+        "regen_token": "🔄 New Code",
+        "lan_ready": "📶 Local IP: {ip}:8765",
         "stream_cfg_title": "🎥 Stream & Integration Settings",
         "kick_label": "🟢 Kick Channel Username",
         "kick_placeholder": "e.g. tugruleyolll",
@@ -91,9 +81,9 @@ TRANSLATIONS = {
         "clients_count": "📲 Connected Phones: {count}",
         "obs_connected": "🎥 OBS Studio: Connected & Ready",
         "obs_waiting": "🎥 OBS Studio: Offline (Waiting)",
-        "ready_msg": "Ready. Paste the one-time pairing code on your phone.",
+        "ready_msg": "Ready. Paste the pairing code into your mobile app.",
         "pair_copied": "✅ Pairing code copied! Paste it into the mobile app.",
-        "token_regen": "🔄 New room ID and token generated!",
+        "token_regen": "🔄 New security token generated!",
         "settings_saved": "✅ Settings saved and applied!",
         "lang_section_title": "🌐 Language / Dil Seçimi",
         "lang_desc": "Select desktop control center interface language:",
@@ -104,10 +94,25 @@ TRANSLATIONS = {
         "update_checking": "Checking GitHub releases...",
         "update_latest": "✅ You are running the latest version.",
         "update_found": "🚀 New version available: v{ver}",
-        "net_section_title": "🌍 Cloud Tunnel & Room Details",
-        "net_info": "Room ID: {room}   |   Active Tunnel: {url}",
+        "net_section_title": "📶 Local Network & Connection Details",
+        "net_info": (
+            "Local IP Address: {ip}   |   WebSocket Port: 8765   |   USB Mode:"
+            " 127.0.0.1:8765"
+        ),
     },
 }
+
+
+def get_local_ip():
+  try:
+    with socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as s:
+      s.connect(("8.8.8.8", 80))
+      return s.getsockname()[0]
+  except Exception:
+    try:
+      return socket.gethostbyname(socket.gethostname())
+    except Exception:
+      return "127.0.0.1"
 
 
 def load_config():
@@ -115,24 +120,16 @@ def load_config():
       "kick_channel": "tugruleyolll",
       "obs_password": "",
       "language": "tr",
-      "deck_id": f"td-{secrets.token_hex(16)}",
       "port_http": 8000,
       "port_ws": 8765,
   }
-  updated = False
   if os.path.exists(CONFIG_FILE):
     try:
       with open(CONFIG_FILE, "r", encoding="utf-8") as f:
-        loaded = json.load(f)
-        default_cfg.update(loaded)
-        if not loaded.get("deck_id"):
-          updated = True
+        default_cfg.update(json.load(f))
     except Exception:
-      updated = True
+      pass
   else:
-    updated = True
-
-  if updated:
     save_config(default_cfg)
   return default_cfg
 
@@ -152,9 +149,7 @@ class TugrulDeckDesktopApp(ctk.CTk):
     if self.lang not in TRANSLATIONS:
       self.lang = "tr"
 
-    self.deck_id = self.cfg["deck_id"]
-    self.tunnel_url = ""
-    self.tunnel_proc = None
+    self.local_ip = get_local_ip()
     self.server_running = False
     self.active_tab = "dashboard"
 
@@ -170,7 +165,6 @@ class TugrulDeckDesktopApp(ctk.CTk):
 
     self._build_ui()
     self.start_backend_server()
-    self.start_cloudflared_tunnel()
     self.after(1000, self.refresh_status_loop)
 
   def t(self, key, **kwargs):
@@ -178,127 +172,9 @@ class TugrulDeckDesktopApp(ctk.CTk):
     return text.format(**kwargs) if kwargs else text
 
   def get_pairing_code(self):
-    raw = f"{self.deck_id}|{deck_server.ACCESS_TOKEN}".encode("utf-8")
+    raw = f"{self.local_ip}|{deck_server.ACCESS_TOKEN}".encode("utf-8")
     encoded = base64.urlsafe_b64encode(raw).decode("utf-8").rstrip("=")
     return f"TD-{encoded}"
-
-  def sign_tunnel_payload(self, url_str):
-    sig = hmac.new(
-        deck_server.ACCESS_TOKEN.encode("utf-8"),
-        url_str.encode("utf-8"),
-        hashlib.sha256,
-    ).hexdigest()[:16]
-    return json.dumps({"url": url_str, "sig": sig, "ts": int(time.time())})
-
-  def publish_tunnel_url(self, url_str):
-    if not url_str:
-      return False
-    payload_str = self.sign_tunnel_payload(url_str)
-    worker_url = "https://tugrul-deck-discovery.tugruleyiol.workers.dev"
-    target_url = f"{worker_url}/{self.deck_id}"
-    try:
-      res = subprocess.run(
-          [
-              "curl.exe",
-              "-4",
-              "-s",
-              "-X",
-              "POST",
-              "-H",
-              "Content-Type: application/json",
-              "-d",
-              payload_str,
-              target_url,
-          ],
-          capture_output=True,
-          text=True,
-          timeout=10,
-          creationflags=subprocess.CREATE_NO_WINDOW,
-      )
-      return res.returncode == 0 and '"ok":true' in res.stdout
-    except Exception as e:
-      print("Worker publish error:", e)
-      return False
-
-  def start_cloudflared_tunnel(self):
-    def worker():
-      bin_path = shutil.which("cloudflared") or CLOUDFLARED_EXE
-      if not os.path.exists(bin_path):
-        self.after(
-            0,
-            lambda: self.status_badge.configure(
-                text=self.t("status_downloading"), text_color="#f59e0b"
-            ),
-        )
-        try:
-          dl_url = "https://github.com/cloudflare/cloudflared/releases/latest/download/cloudflared-windows-amd64.exe"
-          urllib.request.urlretrieve(dl_url, CLOUDFLARED_EXE)
-          bin_path = CLOUDFLARED_EXE
-        except Exception as e:
-          self.after(
-              0,
-              lambda: self.tunnel_badge.configure(
-                  text="❌ İndirme Hatası", text_color="#ef4444"
-              ),
-          )
-          print("cloudflared download error:", e)
-          return
-
-      try:
-        self.tunnel_proc = subprocess.Popen(
-            [
-                bin_path,
-                "tunnel",
-                "--no-autoupdate",
-                "--protocol",
-                "http2",
-                "--url",
-                "http://127.0.0.1:8765",
-            ],
-            stdout=subprocess.PIPE,
-            stderr=subprocess.STDOUT,
-            text=True,
-            creationflags=subprocess.CREATE_NO_WINDOW,
-        )
-        pattern = re.compile(r"https://[a-zA-Z0-9-]+\.trycloudflare\.com")
-        for line in self.tunnel_proc.stdout:
-          match = pattern.search(line)
-          if match:
-            found_url = match.group(0)
-            self.tunnel_url = found_url
-            published = self.publish_tunnel_url(found_url)
-            if published:
-              self.after(0, self._on_tunnel_connected)
-            else:
-              self.after(
-                  0,
-                  lambda: self.tunnel_badge.configure(
-                      text="⚠️ Oda Yayını Başarısız", text_color="#ef4444"
-                  ),
-              )
-      except Exception as e:
-        self.after(
-            0,
-            lambda: self.tunnel_badge.configure(
-                text="❌ Tünel Çalışma Hatası", text_color="#ef4444"
-            ),
-        )
-        print("cloudflared run error:", e)
-
-    threading.Thread(target=worker, daemon=True).start()
-
-  def _on_tunnel_connected(self):
-    self.status_badge.configure(
-        text=self.t("status_online"), text_color="#22c55e"
-    )
-    self.tunnel_badge.configure(
-        text=self.t("tunnel_ready"),
-        fg_color="#14532d",
-        text_color="#86efac",
-    )
-    self.net_info_lbl.configure(
-        text=self.t("net_info", room=self.deck_id, url=self.tunnel_url)
-    )
 
   def _build_ui(self):
     header = ctk.CTkFrame(
@@ -350,9 +226,9 @@ class TugrulDeckDesktopApp(ctk.CTk):
 
     self.status_badge = ctk.CTkLabel(
         header,
-        text=self.t("status_starting"),
+        text=self.t("status_online"),
         font=ctk.CTkFont(size=12, weight="bold"),
-        text_color="#f59e0b",
+        text_color="#22c55e",
     )
     self.status_badge.pack(side="right", padx=16, pady=12)
 
@@ -433,21 +309,21 @@ class TugrulDeckDesktopApp(ctk.CTk):
         fg_color="#1e293b",
         hover_color="#334155",
         font=ctk.CTkFont(size=11, weight="bold"),
-        command=self.regenerate_room_and_token,
+        command=self.regenerate_token,
     )
     self.regen_token_btn.pack(side="left", padx=3)
 
-    self.tunnel_badge = ctk.CTkLabel(
+    self.lan_badge = ctk.CTkLabel(
         bottom_pair_row,
-        text=self.t("tunnel_wait"),
+        text=self.t("lan_ready", ip=self.local_ip),
         width=155,
         height=28,
         corner_radius=8,
-        fg_color="#1e293b",
-        text_color="#f59e0b",
+        fg_color="#14532d",
+        text_color="#86efac",
         font=ctk.CTkFont(size=10, weight="bold"),
     )
-    self.tunnel_badge.pack(side="left", padx=3)
+    self.lan_badge.pack(side="left", padx=3)
 
     right_card = ctk.CTkFrame(
         self.dash_frame,
@@ -673,7 +549,7 @@ class TugrulDeckDesktopApp(ctk.CTk):
 
     self.net_info_lbl = ctk.CTkLabel(
         net_card,
-        text=self.t("net_info", room=self.deck_id, url="Başlatılıyor..."),
+        text=self.t("net_info", ip=self.local_ip),
         font=ctk.CTkFont(size=11),
         text_color="#94a3b8",
         wraplength=680,
@@ -740,10 +616,12 @@ class TugrulDeckDesktopApp(ctk.CTk):
     self.title(self.t("window_title"))
     self.tab_dash_btn.configure(text=self.t("tab_dashboard"))
     self.tab_settings_btn.configure(text=self.t("tab_settings"))
+    self.status_badge.configure(text=self.t("status_online"))
     self.qr_title_lbl.configure(text=self.t("qr_title"))
     self.qr_desc_lbl.configure(text=self.t("qr_desc"))
     self.copy_pair_btn.configure(text=self.t("copy_pair"))
     self.regen_token_btn.configure(text=self.t("regen_token"))
+    self.lan_badge.configure(text=self.t("lan_ready", ip=self.local_ip))
     self.stream_cfg_lbl.configure(text=self.t("stream_cfg_title"))
     self.kick_lbl.configure(text=self.t("kick_label"))
     self.kick_entry.configure(placeholder_text=self.t("kick_placeholder"))
@@ -757,13 +635,7 @@ class TugrulDeckDesktopApp(ctk.CTk):
     self.cur_ver_lbl.configure(text=self.t("current_ver"))
     self.check_upd_btn.configure(text=self.t("check_update_btn"))
     self.net_title_lbl.configure(text=self.t("net_section_title"))
-    self.net_info_lbl.configure(
-        text=self.t(
-            "net_info",
-            room=self.deck_id,
-            url=self.tunnel_url or "Başlatılıyor...",
-        )
-    )
+    self.net_info_lbl.configure(text=self.t("net_info", ip=self.local_ip))
 
   def check_updates_from_ui(self):
     self.upd_result_lbl.configure(
@@ -791,21 +663,15 @@ class TugrulDeckDesktopApp(ctk.CTk):
         text=self.t("pair_copied"), text_color="#22c55e"
     )
 
-  def regenerate_room_and_token(self):
+  def regenerate_token(self):
     new_tok = secrets.token_urlsafe(24)
     with open(deck_server.TOKEN_FILE, "w", encoding="utf-8") as f:
       f.write(new_tok)
     deck_server.ACCESS_TOKEN = new_tok
-
-    self.deck_id = f"td-{secrets.token_hex(16)}"
-    self.cfg["deck_id"] = self.deck_id
-    save_config(self.cfg)
-
+    self.local_ip = get_local_ip()
     self._refresh_pairing_widgets()
-    if self.tunnel_url:
-      threading.Thread(
-          target=self.publish_tunnel_url, args=(self.tunnel_url,), daemon=True
-      ).start()
+    self.lan_badge.configure(text=self.t("lan_ready", ip=self.local_ip))
+    self.net_info_lbl.configure(text=self.t("net_info", ip=self.local_ip))
     self.feedback_lbl.configure(
         text=self.t("token_regen"), text_color="#f59e0b"
     )
@@ -860,11 +726,6 @@ class TugrulDeckDesktopApp(ctk.CTk):
     self.after(2500, self.refresh_status_loop)
 
   def on_closing(self):
-    if self.tunnel_proc:
-      try:
-        self.tunnel_proc.terminate()
-      except Exception:
-        pass
     self.destroy()
 
 
