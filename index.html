@@ -1683,25 +1683,17 @@
         }
 
         async function discoverTunnelUrl(roomId, tokenStr) {
-            const res = await fetch(`https://ntfy.sh/${encodeURIComponent(roomId)}/json?poll=1&since=12h`, {
+            const workerUrl = "https://tugrul-deck-discovery.tugruleyiol.workers.dev";
+            const res = await fetch(`${workerUrl}/${encodeURIComponent(roomId)}?t=${Date.now()}`, {
                 cache: 'no-store'
             });
             if (!res.ok) throw new Error(`HTTP ${res.status}`);
-            const rawText = await res.text();
-            const lines = rawText.trim().split('\n').filter(Boolean);
-            for (let i = lines.length - 1; i >= 0; i--) {
-                try {
-                    const entry = JSON.parse(lines[i]);
-                    if (entry.event === 'message' && entry.message) {
-                        const payload = JSON.parse(entry.message);
-                        if (payload.url && payload.url.startsWith('https://')) {
-                            const valid = await verifyHmacSignature(payload.url, payload.sig, tokenStr);
-                            if (valid) {
-                                return payload.url.replace('https://', 'wss://');
-                            }
-                        }
-                    }
-                } catch (e) {}
+            const payload = await res.json();
+            if (payload.url && payload.url.startsWith('https://')) {
+                const valid = await verifyHmacSignature(payload.url, payload.sig, tokenStr);
+                if (valid) {
+                    return payload.url.replace('https://', 'wss://');
+                }
             }
             return null;
         }

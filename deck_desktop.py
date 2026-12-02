@@ -178,13 +178,11 @@ class TugrulDeckDesktopApp(ctk.CTk):
     return text.format(**kwargs) if kwargs else text
 
   def get_pairing_code(self):
-    # Kalıcı Oda ID ve Gizli Token tek kodda birleştirilir: TD-base64(deck_id|token)
     raw = f"{self.deck_id}|{deck_server.ACCESS_TOKEN}".encode("utf-8")
     encoded = base64.urlsafe_b64encode(raw).decode("utf-8").rstrip("=")
     return f"TD-{encoded}"
 
   def sign_tunnel_payload(self, url_str):
-    # Yabancı mesajların telefonu yanıltmasını önlemek için token ile imzalar
     sig = hmac.new(
         deck_server.ACCESS_TOKEN.encode("utf-8"),
         url_str.encode("utf-8"),
@@ -195,22 +193,31 @@ class TugrulDeckDesktopApp(ctk.CTk):
   def publish_tunnel_url(self, url_str):
     if not url_str:
       return False
+    payload_str = self.sign_tunnel_payload(url_str)
+    worker_url = "https://tugrul-deck-discovery.tugruleyiol.workers.dev"
+    target_url = f"{worker_url}/{self.deck_id}"
     try:
-      payload = self.sign_tunnel_payload(url_str).encode("utf-8")
-      req = urllib.request.Request(
-          f"https://ntfy.sh/{self.deck_id}",
-          data=payload,
-          method="POST",
-          headers={
-              "Title": "TugrulDeckTunnel",
-              "Content-Type": "text/plain",
-              "User-Agent": "TugrulDeck/2.0",
-          },
+      res = subprocess.run(
+          [
+              "curl.exe",
+              "-4",
+              "-s",
+              "-X",
+              "POST",
+              "-H",
+              "Content-Type: application/json",
+              "-d",
+              payload_str,
+              target_url,
+          ],
+          capture_output=True,
+          text=True,
+          timeout=10,
+          creationflags=subprocess.CREATE_NO_WINDOW,
       )
-      with urllib.request.urlopen(req, timeout=10) as resp:
-        return 200 <= resp.status < 300
+      return res.returncode == 0 and '"ok":true' in res.stdout
     except Exception as e:
-      print("Tunnel publish error:", e)
+      print("Worker publish error:", e)
       return False
 
   def start_cloudflared_tunnel(self):
